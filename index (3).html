@@ -107,6 +107,22 @@ body.lite *,body.lite *::before,body.lite *::after{animation:none!important;tran
 #tourDots i.on{width:18px;background:#1B5E20}
 #tourBtns{display:flex;align-items:center;gap:8px}
 #tourBtns .sp{flex:1}
+/* ====== AUTENTICAÇÃO E PERFIS ====== */
+body:not(.authed) header,body:not(.authed) main,body:not(.authed) .bnav{display:none!important}
+#auth{min-height:100vh;display:flex}
+body.authed #auth{display:none}
+input[type=checkbox]{accent-color:#2E7D32}
+body:not(.authed){background:#F3F2EF}
+.rolecard{display:flex;align-items:flex-start;gap:.6rem;width:100%;text-align:left;border:2px solid #E5E7EB;border-radius:.75rem;padding:.6rem .7rem;background:#fff;transition:border-color .15s,background .15s}
+.rolecard:hover{border-color:#A5D6A7}
+.rolecard.on{border-color:#2E7D32;background:#F1F8F2}
+.rolecard .ri{flex:none;width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff}
+.demo-btn{display:flex;align-items:center;gap:.65rem;width:100%;text-align:left;padding:.5rem .6rem;border:1px solid #E5E7EB;border-radius:.75rem;background:#fff}
+.demo-btn:hover{background:#F1F8F2;border-color:#A5D6A7}
+body[data-role="buyer"] #cargoWidget{display:none}
+.umenu-i{display:flex;align-items:center;gap:.55rem;width:100%;text-align:left;padding:.5rem .6rem;border-radius:.5rem;font-size:.85rem}
+.umenu-i:hover{background:#F3F2EF}
+.rchip-farmer{background:#E8F5E9;color:#1B5E20}.rchip-buyer{background:#E0F2FE;color:#075985}.rchip-carrier{background:#FFF3E0;color:#BF4400}
 /* ====== ANIMAÇÕES LEVES ====== */
 @keyframes fin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .fade-in{animation:fin .35s ease-out}
@@ -115,77 +131,96 @@ body.lite *,body.lite *::before,body.lite *::after{animation:none!important;tran
 .bar{height:8px;border-radius:9999px;background:#E5E7EB;overflow:hidden}
 .bar>i{display:block;height:100%;background:linear-gradient(90deg,#2E7D32,#66BB6A);border-radius:9999px;transition:width .4s}
 @media(prefers-reduced-motion:reduce){.fade-in,.live-dot{animation:none}}
-.auth-gate{position:fixed;inset:0;z-index:80;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(360px,.95fr);background:#fff;overflow:auto}
-.auth-gate[hidden]{display:none}
-.auth-visual{position:relative;min-height:100vh;overflow:hidden;background:#1B5E20;color:#fff}
-.auth-visual img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.auth-visual:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,49,20,.18),rgba(13,49,20,.82))}
-.auth-visual-copy{position:absolute;z-index:1;left:clamp(24px,6vw,88px);right:clamp(24px,6vw,72px);top:50%;transform:translateY(-50%);max-width:620px}
-.auth-panel{display:flex;align-items:center;justify-content:center;padding:36px clamp(22px,6vw,84px);background:#F3F2EF}
-.auth-box{width:100%;max-width:420px}
-.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:#E7E8E4;border-radius:10px}
-.auth-tabs button{min-height:42px;border-radius:7px;color:#59635B;font-size:.88rem;font-weight:700}
-.auth-tabs button.on{background:#fff;color:#1B5E20;box-shadow:0 1px 3px rgba(0,0,0,.1)}
-.auth-form{margin-top:24px}
-.auth-note{border-left:3px solid #E65100;background:#FFF7ED;padding:10px 12px;color:#713B16;font-size:.76rem;line-height:1.45}
-#profileSel:disabled{opacity:.65;cursor:not-allowed}
-@media(max-width:760px){.auth-gate{grid-template-columns:1fr}.auth-visual{min-height:220px;height:30vh}.auth-visual-copy{left:24px;right:24px}.auth-visual-copy h1{font-size:1.55rem}.auth-visual-copy p{display:none}.auth-panel{min-height:70vh;padding:28px 22px}.auth-box{max-width:460px}}
-@media(max-width:380px){.auth-panel{padding:24px 16px}.auth-visual{height:25vh;min-height:180px}}
 </style>
 </head>
 <body data-view="feed">
 
-<!-- ================= ACESSO DE DEMONSTRAÇÃO ================= -->
-<section id="authGate" class="auth-gate" aria-label="Acesso ao KambaCampo">
-  <div class="auth-visual">
-    <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1600&q=85" alt="Campos agrícolas verdes sob a luz do dia">
-    <div class="auth-visual-copy">
-      <a href="#" class="inline-flex items-center gap-2 mb-7" aria-label="KambaCampo">
-        <span class="w-10 h-10 rounded-lg bg-white/15 flex items-center justify-center"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-9"/><path d="M12 12c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M12 15c0-3-2-5-6-5 0 3 2 5 6 5z"/></svg></span>
-        <span class="font-extrabold text-xl">Kamba<span class="text-orange-300">Campo</span></span>
-      </a>
-      <p class="text-xs font-bold uppercase tracking-widest text-green-100">Agronegócio em Angola</p>
-      <h1 class="text-3xl sm:text-4xl font-extrabold leading-tight mt-2">Do campo ao mercado, com mais ligação.</h1>
-      <p class="text-sm sm:text-base text-white/85 mt-3 max-w-lg">Agricultores, compradores e transportadores encontram-se para fazer a produção chegar mais longe.</p>
+<!-- ================= ECRÃ DE ENTRADA (login / registo simulados) ================= -->
+<div id="auth">
+  <div class="hidden lg:flex lg:w-[46%] relative overflow-hidden text-white p-12 flex-col justify-between" style="background:linear-gradient(150deg,#12441A 0%,#1B5E20 48%,#2E7D32 100%)">
+    <svg class="absolute inset-0 w-full h-full" viewBox="0 0 600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs><linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0F3D16"/><stop offset=".55" stop-color="#2E7D32"/><stop offset="1" stop-color="#A5D6A7"/></linearGradient>
+  <linearGradient id="fldG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#43A047"/><stop offset="1" stop-color="#1B5E20"/></linearGradient>
+  <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B2E10" stop-opacity=".55"/><stop offset=".6" stop-color="#0B2E10" stop-opacity=".15"/><stop offset="1" stop-color="#0B2E10" stop-opacity=".6"/></linearGradient></defs>
+  <rect width="600" height="900" fill="url(#skyG)"/>
+  <circle cx="525" cy="545" r="34" fill="#FFB74D" opacity=".9"/><circle cx="525" cy="545" r="58" fill="#FFB74D" opacity=".14"/>
+  <path d="M0 560 Q90 500 200 540 T400 530 T600 520 V600 H0z" fill="#2F6B34"/>
+  <path d="M0 585 Q140 535 280 575 T600 560 V620 H0z" fill="#1F5A27"/>
+  <rect y="600" width="600" height="300" fill="url(#fldG)"/>
+  <g stroke="#A5D6A7" stroke-width="3" opacity=".35" fill="none"><path d="M300 600 L-900 900"/><path d="M300 600 L-750 900"/><path d="M300 600 L-600 900"/><path d="M300 600 L-450 900"/><path d="M300 600 L-300 900"/><path d="M300 600 L-150 900"/><path d="M300 600 L0 900"/><path d="M300 600 L150 900"/><path d="M300 600 L300 900"/><path d="M300 600 L450 900"/><path d="M300 600 L600 900"/><path d="M300 600 L750 900"/><path d="M300 600 L900 900"/><path d="M300 600 L1050 900"/><path d="M300 600 L1200 900"/><path d="M300 600 L1350 900"/></g>
+  <g stroke="#0F3D16" stroke-width="1.5" opacity=".25"><path d="M0 625 H600"/><path d="M0 655 H600"/><path d="M0 700 H600"/><path d="M0 765 H600"/><path d="M0 850 H600"/></g>
+  <g fill="#0F3D16" opacity=".55"><path d="M70 590 v-30 l8 -14 v44z"/><rect x="60" y="560" width="3" height="34"/><path d="M62 560 q-14 -12 -26 0 q14 4 26 0z M62 560 q14 -12 26 0 q-14 4 -26 0z"/></g>
+  <rect width="600" height="900" fill="url(#shade)"/></svg>
+    <div class="flex items-center gap-2.5 relative">
+      <span class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9"/><path d="M12 12c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M12 15c0-3-2-5-6-5 0 3 2 5 6 5z"/><path d="M8 21h8" stroke="#FFB74D"/></svg></span>
+      <span class="font-extrabold text-2xl tracking-tight">Kamba<span class="text-orange-300">Campo</span></span>
     </div>
+    <div class="relative max-w-md">
+      <h1 class="text-3xl xl:text-4xl font-extrabold leading-tight">Do campo ao mercado, <span class="text-orange-300">sem perder a colheita</span>.</h1>
+      <p class="text-green-50/90 mt-3">Uma plataforma, três perfis. Cada utilizador vê apenas as funções do seu papel.</p>
+      <ul class="mt-6 space-y-3 text-sm">
+        <li class="flex gap-3 items-start"><span class="w-9 h-9 shrink-0 rounded-lg bg-white/15 flex items-center justify-center" data-ico-s="sprout"></span><span><strong class="block">Agricultor</strong><span class="text-green-100/90">Publica colheitas, agrupa carga com vizinhos e compra insumos.</span></span></li>
+        <li class="flex gap-3 items-start"><span class="w-9 h-9 shrink-0 rounded-lg bg-white/15 flex items-center justify-center" data-ico-s="orders"></span><span><strong class="block">Comprador Urbano</strong><span class="text-green-100/90">Procura produtos, compra com pagamento seguro e acompanha entregas.</span></span></li>
+        <li class="flex gap-3 items-start"><span class="w-9 h-9 shrink-0 rounded-lg bg-white/15 flex items-center justify-center" data-ico-s="truck"></span><span><strong class="block">Transportador</strong><span class="text-green-100/90">Vê cargas em formação e oferece a capacidade do seu veículo.</span></span></li>
+      </ul>
+    </div>
+    <p class="text-xs text-green-100/70 relative">Protótipo de demonstração · dados simulados · funciona com pouca internet</p>
   </div>
-  <div class="auth-panel">
-    <div class="auth-box">
-      <p class="text-xs font-bold uppercase tracking-widest text-kc-soil">Bem-vindo ao KambaCampo</p>
-      <h2 id="authTitle" class="text-2xl font-extrabold text-kc-ink mt-2">Entre na demonstração</h2>
-      <p id="authSubtitle" class="text-sm text-kc-mute mt-1">Aceda ao mercado agrícola digital.</p>
-      <div class="auth-tabs mt-6" role="tablist" aria-label="Acesso ou cadastro">
-        <button id="authLoginTab" type="button" class="on" role="tab" aria-selected="true">Entrar</button>
-        <button id="authRegisterTab" type="button" role="tab" aria-selected="false">Criar acesso</button>
+
+  <div class="flex-1 flex items-start lg:items-center justify-center px-4 py-6 sm:p-8">
+    <div class="w-full max-w-md">
+      <div class="lg:hidden flex items-center gap-2 mb-4 justify-center">
+        <span class="w-10 h-10 rounded-xl bg-kc-green flex items-center justify-center"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9"/><path d="M12 12c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M12 15c0-3-2-5-6-5 0 3 2 5 6 5z"/><path d="M8 21h8" stroke="#FFB74D"/></svg></span>
+        <span class="font-extrabold text-2xl tracking-tight text-kc-green">Kamba<span class="text-kc-soil">Campo</span></span>
       </div>
-      <form id="authForm" class="auth-form space-y-4" novalidate>
-        <div id="authNameWrap" class="hidden">
-          <label class="lbl" for="authName">Nome completo</label>
-          <input id="authName" class="inp" autocomplete="name" maxlength="60" placeholder="Ex.: Maria Domingos">
-        </div>
-        <div>
-          <label class="lbl" for="authPhone">Número de telefone</label>
-          <input id="authPhone" class="inp" type="tel" autocomplete="tel" inputmode="tel" placeholder="+244 9xx xxx xxx" required>
-        </div>
-        <div>
-          <label class="lbl" for="authPassword">Palavra-passe</label>
-          <input id="authPassword" class="inp" type="password" autocomplete="current-password" minlength="6" placeholder="Pelo menos 6 caracteres" required>
-        </div>
-        <div>
-          <label class="lbl" for="authRole">Perfil</label>
-          <select id="authRole" class="inp">
-            <option value="farmer">Agricultor</option>
-            <option value="buyer">Comprador urbano</option>
-            <option value="carrier">Transportador</option>
-          </select>
-        </div>
-        <p id="authError" class="text-sm text-red-600 min-h-5" role="alert" aria-live="polite"></p>
-        <button id="authSubmit" type="submit" class="btn btn-p w-full !rounded-lg !min-h-12">Continuar na demonstração</button>
-        <p class="auth-note">Este protótipo não tem servidor de autenticação. Os dados de acesso não são verificados nem guardados; use qualquer número e palavra-passe para explorar.</p>
-      </form>
+      <div class="card p-5 sm:p-6">
+        <div class="flex justify-center"><div class="seg" id="authTabs" role="tablist"><button type="button" data-tab="login" class="on">Entrar</button><button type="button" data-tab="register">Criar conta</button></div></div>
+
+        <form id="loginForm" class="mt-5 space-y-3" novalidate autocomplete="off">
+          <div><h2 class="font-bold text-lg">Bem-vindo de volta</h2><p class="text-sm text-kc-mute">Entre com o seu número de telemóvel.</p></div>
+          <div>
+            <label class="lbl" for="l-phone">Número de telemóvel</label>
+            <div class="flex"><span class="inline-flex items-center px-3 text-sm font-semibold text-kc-mute bg-kc-bg border border-r-0 border-kc-line rounded-l-lg">+244</span><input id="l-phone" class="inp !rounded-l-none" type="tel" inputmode="tel" placeholder="9XX XXX XXX" maxlength="17"></div>
+            <p class="err" id="ae-l-phone"></p>
+          </div>
+          <div>
+            <label class="lbl" for="l-pass">Palavra-passe</label>
+            <input id="l-pass" class="inp" type="password" placeholder="A sua palavra-passe" autocomplete="off">
+            <p class="err" id="ae-l-pass"></p>
+          </div>
+          <p class="err text-sm" id="ae-login" role="alert"></p>
+          <button type="submit" class="btn btn-p w-full" id="loginBtn">Entrar</button>
+          <p class="text-xs text-kc-mute text-center">Ainda não tem conta? <button type="button" class="font-semibold text-kc-green underline" data-tab-go="register">Criar conta</button></p>
+        </form>
+
+        <form id="regForm" class="hidden mt-5 space-y-3" novalidate autocomplete="off">
+          <div><h2 class="font-bold text-lg">Criar conta</h2><p class="text-sm text-kc-mute">Escolha o seu perfil. As funções da plataforma dependem dele.</p></div>
+          <div class="space-y-2" id="rRole" role="radiogroup" aria-label="Perfil"></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="sm:col-span-2"><label class="lbl" for="r-name">Nome completo</label><input id="r-name" class="inp" maxlength="60" placeholder="Ex.: Joana Fernandes"><p class="err" id="ae-r-name"></p></div>
+            <div class="sm:col-span-2"><label class="lbl" for="r-phone">Número de telemóvel</label><div class="flex"><span class="inline-flex items-center px-3 text-sm font-semibold text-kc-mute bg-kc-bg border border-r-0 border-kc-line rounded-l-lg">+244</span><input id="r-phone" class="inp !rounded-l-none" type="tel" inputmode="tel" placeholder="9XX XXX XXX" maxlength="17"></div><p class="err" id="ae-r-phone"></p></div>
+            <div><label class="lbl" for="r-prov">Província</label><select id="r-prov" class="inp"></select><p class="err" id="ae-r-prov"></p></div>
+            <div><label class="lbl" for="r-mun">Município / localidade</label><input id="r-mun" class="inp" list="munList" maxlength="40" placeholder="Ex.: Bailundo"><p class="err" id="ae-r-mun"></p></div>
+            <div id="rCarrier" class="sm:col-span-2 hidden"><label class="lbl" for="r-veh">Veículo</label><select id="r-veh" class="inp"></select><p class="text-xs text-kc-mute mt-1" id="r-vehInfo"></p><p class="err" id="ae-r-veh"></p></div>
+            <div><label class="lbl" for="r-pass">Palavra-passe</label><input id="r-pass" class="inp" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres"><p class="err" id="ae-r-pass"></p></div>
+            <div><label class="lbl" for="r-pass2">Repetir palavra-passe</label><input id="r-pass2" class="inp" type="password" autocomplete="new-password"><p class="err" id="ae-r-pass2"></p></div>
+          </div>
+          <label class="flex items-start gap-2 text-xs text-kc-mute"><input id="r-terms" type="checkbox" class="mt-0.5"><span>Compreendo que isto é um protótipo: os dados ficam só neste navegador e não devo inserir informação pessoal real.</span></label>
+          <p class="err" id="ae-r-terms"></p>
+          <button type="submit" class="btn btn-p w-full" id="regBtn">Criar conta e entrar</button>
+          <p class="text-xs text-kc-mute text-center">Já tem conta? <button type="button" class="font-semibold text-kc-green underline" data-tab-go="login">Entrar</button></p>
+        </form>
+      </div>
+
+      <div class="card p-4 mt-3">
+        <p class="text-sm font-bold">Entrar com uma conta de demonstração</p>
+        <p class="text-xs text-kc-mute mb-2">Um toque para ver cada perfil com dados de exemplo.</p>
+        <div id="demoAccts" class="space-y-2"></div>
+        <p class="text-[11px] text-kc-mute mt-2">Contas de teste: 900 000 001, 002 e 003 · palavra-passe <strong>demo123</strong>. Autenticação simulada — nenhum PIN nem dado bancário é pedido.</p>
+      </div>
     </div>
   </div>
-</section>
+</div>
 
 <!-- ================= BARRA SUPERIOR ================= -->
 <header class="fixed top-0 inset-x-0 z-40 bg-white border-b border-kc-line sm:h-14">
@@ -202,15 +237,14 @@ body.lite *,body.lite *::before,body.lite *::after{animation:none!important;tran
     </div>
     <nav id="topNav" class="hidden lg:flex items-center gap-1 shrink-0" aria-label="Secções"><button data-view="feed" class="on">Início</button><button data-view="orders">Pedidos</button><button data-view="transport">Transporte</button></nav>
     <button id="ussdBtn" type="button" class="btn btn-t !px-3 shrink-0 ml-auto sm:ml-0" title="Simular USSD (*456#)"><span id="ico-phone"></span><span class="hidden sm:inline">Simular USSD (*456#)</span><span class="sm:hidden text-xs">*456#</span></button>
-    <label class="shrink-0">
-      <span class="sr-only">Perfil de demonstração</span>
-      <select id="profileSel" class="inp !w-auto !rounded-full !py-2 !text-xs sm:!text-sm !px-2 sm:!px-3 font-semibold text-kc-green border-kc-green2" aria-label="Perfil de demonstração">
-        <option value="farmer">Agricultor</option>
-        <option value="buyer">Comprador Urbano</option>
-        <option value="carrier">Transportador</option>
-      </select>
-    </label>
-    <button id="logoutBtn" type="button" class="btn btn-g !px-3 shrink-0" title="Sair da demonstração">Sair</button>
+    <div class="relative shrink-0">
+      <button id="userBtn" type="button" class="flex items-center gap-2 rounded-full border border-kc-line bg-white pl-1 pr-2 sm:pr-3 py-1 hover:bg-kc-bg" aria-haspopup="true" aria-expanded="false" aria-label="Conta e perfil">
+        <span id="userAv" class="shrink-0"></span>
+        <span class="hidden sm:block text-left leading-tight max-w-[120px]"><span id="userNm" class="block text-xs font-bold truncate"></span><span id="userRl" class="block text-[11px] text-kc-mute truncate"></span></span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div id="userMenu" class="hidden absolute right-0 mt-2 w-72 max-w-[calc(100vw-24px)] bg-white border border-kc-line rounded-xl shadow-lg z-50 p-2"></div>
+    </div>
   </div>
 </header>
 
@@ -246,7 +280,7 @@ body.lite *,body.lite *::before,body.lite *::after{animation:none!important;tran
       <div class="card p-3" id="composer">
         <button id="composerOpen" type="button" class="w-full flex items-center gap-3 text-left">
           <span id="composerAvatar"></span>
-          <span class="flex-1 border border-kc-line rounded-full px-4 py-2.5 text-sm text-kc-mute hover:bg-kc-bg">Quer vender ou comprar algo? Publique um anúncio…</span>
+          <span id="composerHint" class="flex-1 border border-kc-line rounded-full px-4 py-2.5 text-sm text-kc-mute hover:bg-kc-bg">Publique um anúncio…</span>
         </button>
         <button type="button" id="voiceQuick" class="btn btn-g mt-2 w-full !justify-start"><span id="ico-mic2"></span> Publicar por voz</button>
 
@@ -519,12 +553,53 @@ const PROFILES={
     vehicle:'Canter 2T',capTotal:2000,
     defType:'VENDO',defCat:'Transporte & Cargas',defProv:'Huambo',defMun:'Huambo'}
 };
-/* Estatísticas base (simuladas) — somam-se aos valores reais da sessão */
+/* Estatísticas base (simuladas) — só para as contas de demonstração; as contas novas começam a zero */
 const BASE_STATS={
   farmer:{balance:125000,credit:80000,sales:14},
   buyer:{balance:450000,purchases:9,pending:2,favs:5},
   carrier:{trips:37,capAvail:1200}
 };
+const ZERO_STATS={credit:0,sales:0,purchases:0,pending:0,favs:0,trips:0};
+const BS=p=>p.demo?BASE_STATS[p.key]:ZERO_STATS;
+
+/* ---------- Papéis: o que cada perfil pode ver e fazer ---------- */
+const ROLE={
+  farmer:{lbl:'Agricultor',ico:'sprout',color:'#2E7D32',
+    desc:'Vende colheitas, agrupa carga e compra insumos.',
+    types:['VENDO'],cats:CATS.filter(c=>c!=='Transporte & Cargas'),transport:true,
+    nav:{orders:'Vendas',transport:'Transporte'},
+    pending:'Aguarda validação do Agente Local',
+    bio:'Produtor agrícola. Aguarda validação do agente local da zona.',
+    can:['Publicar colheitas e produtos para venda','Agrupar carga com outros produtores','Comprar insumos e equipamentos agrícolas','Responder a pedidos de compra com propostas'],
+    cannot:'Não publica pedidos de compra nem rotas de transporte.',
+    welcome:['Publique a sua primeira colheita em "Publicar".','Juntem-se a uma carga para reduzir o custo do transporte.','Acompanhe as vendas em "Vendas".']},
+  buyer:{lbl:'Comprador Urbano',ico:'orders',color:'#0369A1',
+    desc:'Procura produtos, compra e acompanha entregas.',
+    types:['COMPRO'],cats:['Colheitas & Frescos','Outros Produtos Agrícolas'],transport:false,
+    nav:{orders:'Compras',transport:'Transporte'},
+    pending:'Conta nova · por verificar',
+    bio:'Comprador urbano à procura de fornecedores regulares.',
+    can:['Procurar e comprar produtos com Pagamento Seguro (simulado)','Propor permuta por insumos','Publicar pedidos de compra (COMPRO)','Acompanhar o estado das encomendas'],
+    cannot:'Não vende colheitas nem oferece transporte.',
+    welcome:['Procure produtos no feed e compre com Pagamento Seguro.','Publique um pedido de compra para que os agricultores o contactem.','Acompanhe as encomendas em "Compras".']},
+  carrier:{lbl:'Transportador',ico:'truck',color:'#E65100',
+    desc:'Oferece o veículo para cargas agrupadas.',
+    types:['VENDO'],cats:['Transporte & Cargas'],transport:true,
+    nav:{orders:'Entregas',transport:'Cargas'},
+    pending:'Aguarda verificação do veículo',
+    bio:'Transportador de cargas agrícolas.',
+    can:['Ver cargas em formação e oferecer capacidade do veículo','Publicar rotas e capacidade disponível','Gerir entregas e os seus estados','Capacidade do veículo controlada automaticamente'],
+    cannot:'Não compra produtos nem vende colheitas.',
+    welcome:['Veja as cargas em "Cargas" e ofereça capacidade.','Publique uma rota com espaço livre no seu veículo.','Acompanhe as entregas em "Entregas".']}
+};
+const VEHICLES=[['Moto de carga',300],['Pick-up 1T',1000],['Canter 2T',2000],['Camião 5T',5000],['Camião 10T',10000]];
+
+/* ---------- Contas (simuladas — palavra-passe só com um hash de demonstração) ---------- */
+const hp=x=>{let h=5381;for(const c of 'kc|'+x)h=((h<<5)+h+c.charCodeAt(0))|0;return (h>>>0).toString(36)};
+const DEMO_PASS='demo123';
+function seedUsers(){
+  return Object.values(PROFILES).map((p,i)=>({id:p.id,name:p.name,phone:'90000000'+(i+1),pass:hp(DEMO_PASS),key:p.key,loc:p.loc,prov:p.defProv,mun:p.defMun,badge:p.badge,bio:p.bio,vehicle:p.vehicle||null,capTotal:p.capTotal||0,demo:true,since:Date.UTC(2025,5,1)}));
+}
 
 /* ---------- Dados iniciais (simulados) ---------- */
 function seedPosts(){
@@ -547,7 +622,7 @@ function seedPosts(){
 }
 
 /* ---------- Persistência ---------- */
-const KEY='kambacampo.v2.';
+const KEY='kambacampo.v3.';
 const store={
   get(k,d){try{const v=localStorage.getItem(KEY+k);return v?JSON.parse(v):d}catch(e){return d}},
   set(k,v){try{localStorage.setItem(KEY+k,JSON.stringify(v));return true}catch(e){return false}},
@@ -556,56 +631,17 @@ const store={
 
 /* ---------- Estado ---------- */
 const state={
-  profile:store.get('profile','farmer'),
+  users:store.get('users',null)||seedUsers(),
+  me:null,
   posts:store.get('posts',null)||seedPosts(),
   filters:{intent:'all',cat:'all',prov:'all',mine:false,cargo:false},
   q:'',
   type:'VENDO',
   img:null
 };
-if(!PROFILES[state.profile])state.profile='farmer';
-const cur=()=>PROFILES[state.profile];
+const cur=()=>state.me;
+const saveUsers=()=>store.set('users',state.users);
 const savePosts=()=>{if(!store.set('posts',state.posts))toast('Memória do navegador cheia — o anúncio não ficou guardado.','err')};
-const saveProfile=()=>store.set('profile',state.profile);
-function syncProfileSelector(){
-  const locked=state.profile==='buyer'&&store.get('authSession',false);
-  $('#profileSel').disabled=locked;
-  $('#profileSel').title=locked?'O perfil de comprador fica fixo durante esta sessão.':'Perfil de demonstração';
-}
-let authMode='login';
-function setAuthMode(mode){
-  authMode=mode;
-  const registering=mode==='register';
-  $('#authNameWrap').classList.toggle('hidden',!registering);
-  $('#authName').required=registering;
-  $('#authPassword').autocomplete=registering?'new-password':'current-password';
-  $('#authTitle').textContent=registering?'Criar acesso de demonstração':'Entre na demonstração';
-  $('#authSubtitle').textContent=registering?'Escolha o seu perfil para começar.':'Aceda ao mercado agrícola digital.';
-  $('#authSubmit').textContent=registering?'Criar acesso e continuar':'Continuar na demonstração';
-  $('#authLoginTab').classList.toggle('on',!registering);
-  $('#authRegisterTab').classList.toggle('on',registering);
-  $('#authLoginTab').setAttribute('aria-selected',String(!registering));
-  $('#authRegisterTab').setAttribute('aria-selected',String(registering));
-  $('#authError').textContent='';
-}
-function submitAuth(e){
-  e.preventDefault();
-  const phone=$('#authPhone').value.trim(),password=$('#authPassword').value;
-  const digits=phone.replace(/\D/g,'');
-  if(digits.length<8){$('#authError').textContent='Indique um número de telefone válido.';return}
-  if(password.length<6){$('#authError').textContent='A palavra-passe deve ter pelo menos 6 caracteres.';return}
-  if(authMode==='register'&&$('#authName').value.trim().length<2){$('#authError').textContent='Indique o seu nome completo.';return}
-  state.profile=$('#authRole').value;
-  saveProfile();
-  store.set('authSession',true);
-  $('#profileSel').value=state.profile;
-  syncProfileSelector();
-  $('#authGate').hidden=true;
-  $('#authPassword').value='';
-  state.filters.mine=false;
-  renderProfile();applyProfileDefaults();syncFilterUI();renderFeed();
-  toast(`Demonstração iniciada: ${cur().role}`,'info');
-}
 
 /* ---------- Toasts e modal ---------- */
 function toast(msg,kind='ok'){
@@ -725,30 +761,26 @@ const badge=t=>t?`<span class="chip bg-kc-soft text-kc-green">${ico('check',12)}
 /* ---------- Perfil (coluna esquerda) ---------- */
 function myPosts(){return state.posts.filter(p=>p.authorId===cur().id)}
 function renderProfile(){
-  const p=cur(),mine=myPosts(),open=mine.filter(x=>x.type==='VENDO'&&x.qty>0).length;
+  const p=cur(),R=ROLE[p.key],mine=myPosts(),open=mine.filter(x=>x.type==='VENDO'&&x.qty>0).length,b=BS(p),bal=state.wallet[p.id]||0;
   let stats=[],shortcuts=[];
   if(p.key==='farmer'){
-    const b=BASE_STATS.farmer;
-    stats=[['Saldo disponível',kz(state.wallet.farmer)],['Crédito de Insumos',kz(b.credit)],['Publicações',mine.length],['Vendas realizadas',b.sales+doneBy('seller',p.id)],['Produtos disponíveis',open]];
-    shortcuts=[['plus','Publicar colheita','publish'],['list','Os meus anúncios','mine'],['tag','Procurar compradores','compro'],['orders','Os meus pedidos','orders'],['truck','Cargas e transporte','transport']];
+    stats=[['Saldo disponível',kz(bal)],['Crédito de Insumos',kz(b.credit)],['Publicações',mine.length],['Vendas realizadas',b.sales+doneBy('seller',p.id)],['Produtos disponíveis',open]];
+    shortcuts=[['plus','Publicar colheita','publish'],['list','Os meus anúncios','mine'],['tag','Procurar compradores','compro'],['search','Comprar insumos','insumos'],['orders','As minhas vendas','orders'],['truck','Cargas e transporte','transport']];
   }else if(p.key==='buyer'){
-    const b=BASE_STATS.buyer;
-    stats=[['Saldo disponível',kz(state.wallet.buyer)],['Compras realizadas',b.purchases+doneBy('buyer',p.id)],['Pedidos pendentes',openFor(p.id)],['Produtos favoritos',b.favs]];
-    shortcuts=[['search','Procurar produtos','vendo'],['plus','Publicar pedido de compra','publish'],['orders','Os meus pedidos','orders'],['list','Os meus anúncios','mine']];
+    stats=[['Saldo disponível',kz(bal)],['Compras realizadas',b.purchases+doneBy('buyer',p.id)],['Pedidos pendentes',openFor(p.id)],['Produtos favoritos',b.favs]];
+    shortcuts=[['search','Procurar produtos','vendo'],['plus','Publicar pedido de compra','publish'],['orders','As minhas compras','orders'],['list','Os meus anúncios','mine']];
   }else{
-    const b=BASE_STATS.carrier;
-    const routes=openLoadsCount();
-    stats=[['Veículo',p.vehicle],['Capacidade total',fmtNum(p.capTotal)+' kg'],['Capacidade disponível',fmtNum(state.cap.avail)+' kg'],['Viagens realizadas',b.trips+tripsDone(p.id)],['Rotas disponíveis',routes]];
-    shortcuts=[['truck','Cargas e transporte','transport'],['plus','Publicar rota / capacidade','publish'],['orders','Entregas e cargas','orders'],['list','Os meus anúncios','mine']];
+    stats=[['Veículo',p.vehicle||'—'],['Capacidade total',fmtNum(p.capTotal||0)+' kg'],['Capacidade disponível',fmtNum(state.cap.avail)+' kg'],['Viagens realizadas',b.trips+tripsDone(p.id)],['Rotas disponíveis',openLoadsCount()]];
+    shortcuts=[['truck','Cargas e transporte','transport'],['plus','Publicar rota / capacidade','publish'],['orders','As minhas entregas','orders'],['list','Os meus anúncios','mine']];
   }
   $('#colLeft').innerHTML=`
   <div class="card overflow-hidden">
-    <div class="h-14 bg-gradient-to-r from-kc-green to-kc-green2"></div>
+    <div class="h-14" style="background:linear-gradient(90deg,${R.color},#2E7D32)"></div>
     <div class="px-4 pb-4 -mt-7">
       <div class="ring-4 ring-white rounded-full inline-block">${avatar(p.name,56)}</div>
       <h2 class="font-bold text-base mt-1">${esc(p.name)}</h2>
-      <p class="text-xs text-kc-mute">${esc(p.role)}</p>
-      <p class="text-xs text-kc-mute flex items-center gap-1 mt-1">${ico('pin',13)}${esc(p.loc)}</p>
+      <p class="text-xs mt-0.5"><span class="chip rchip-${p.key}">${ico(R.ico,12)}${R.lbl}</span></p>
+      <p class="text-xs text-kc-mute flex items-center gap-1 mt-1.5">${ico('pin',13)}${esc(p.loc)}</p>
       <div class="mt-2 flex items-center gap-x-2 gap-y-1 flex-wrap">${badge(p.badge)}${ratingTxt(p.id)}</div>
       <dl class="mt-3 divide-y divide-kc-line text-sm">
         ${stats.map(([k,v])=>`<div class="flex justify-between py-1.5 gap-2"><dt class="text-kc-mute">${k}</dt><dd class="font-semibold text-right">${esc(v)}</dd></div>`).join('')}
@@ -757,20 +789,72 @@ function renderProfile(){
     </div>
   </div>
   <div class="card p-2">
-    <p class="text-xs font-semibold text-kc-mute px-2 py-1">Atalhos</p>
+    <p class="text-xs font-semibold text-kc-mute px-2 py-1">Atalhos · ${R.lbl}</p>
     ${shortcuts.map(([i,l,k])=>`<button data-shortcut="${k}" class="w-full flex items-center gap-2 px-2 py-2.5 rounded-lg text-sm hover:bg-kc-bg text-left"><span class="text-kc-green">${ico(i,17)}</span>${l}</button>`).join('')}
     <button data-shortcut="tour" class="w-full flex items-center gap-2 px-2 py-2.5 rounded-lg text-sm hover:bg-kc-bg text-left"><span class="text-kc-soil">${ico('play',17)}</span>Demonstração guiada</button>
+    <button data-shortcut="logout" class="w-full flex items-center gap-2 px-2 py-2.5 rounded-lg text-sm hover:bg-red-50 text-red-700 text-left"><span>${ico('user',17)}</span>Terminar sessão</button>
   </div>`;
   $('#composerAvatar').innerHTML=avatar(p.name,40);
-  $('#postingAs').textContent=`A publicar como ${p.name} · ${p.role}`;
+  $('#postingAs').textContent=`A publicar como ${p.name} · ${R.lbl}`;
+  $('#userAv').innerHTML=avatar(p.name,30);
+  $('#userNm').textContent=p.name;$('#userRl').textContent=R.lbl;
 }
 function viewProfileModal(){
-  const p=cur();
-  Modal.open('Perfil',`
-    <div class="flex items-center gap-3">${avatar(p.name,56)}<div><p class="font-bold">${esc(p.name)}</p><p class="text-sm text-kc-mute">${esc(p.role)} · ${esc(p.loc)}</p></div></div>
+  const p=cur(),R=ROLE[p.key],mine=myPosts().length;
+  const extra=p.key==='carrier'?`<div class="grid grid-cols-3 gap-2 text-center mt-3">
+      <div class="bg-kc-bg rounded-lg py-2"><p class="font-bold text-sm">${esc(p.vehicle||'—')}</p><p class="text-[11px] text-kc-mute">Veículo</p></div>
+      <div class="bg-kc-bg rounded-lg py-2"><p class="font-bold text-sm">${fmtNum(p.capTotal||0)} kg</p><p class="text-[11px] text-kc-mute">Capacidade</p></div>
+      <div class="bg-kc-bg rounded-lg py-2"><p class="font-bold text-sm">${fmtNum(state.cap.avail)} kg</p><p class="text-[11px] text-kc-mute">Livre agora</p></div></div>`
+    :`<div class="grid grid-cols-2 gap-2 text-center mt-3">
+      <div class="bg-kc-bg rounded-lg py-2"><p class="font-bold text-sm">${mine}</p><p class="text-[11px] text-kc-mute">Anúncios</p></div>
+      <div class="bg-kc-bg rounded-lg py-2"><p class="font-bold text-sm">${kz(state.wallet[p.id]||0)}</p><p class="text-[11px] text-kc-mute">Saldo (simulado)</p></div></div>`;
+  Modal.open('O meu perfil',`
+    <div class="flex items-center gap-3">${avatar(p.name,60)}<div class="min-w-0"><p class="font-bold">${esc(p.name)}</p><p class="mt-0.5"><span class="chip rchip-${p.key}">${ico(R.ico,12)}${R.lbl}</span></p></div></div>
     <div class="mt-3">${badge(p.badge)}</div>
-    <p class="text-sm mt-3">${esc(p.bio)}</p>
-    <p class="text-xs text-kc-mute mt-3">Perfil de demonstração. Não existe autenticação real nem dados pessoais verdadeiros.</p>`);
+    <p class="text-sm mt-3">${esc(p.bio||'')}</p>
+    <dl class="mt-3 text-sm divide-y divide-kc-line">
+      <div class="flex justify-between py-1.5"><dt class="text-kc-mute">Telemóvel</dt><dd class="font-semibold">${fmtPhone(p.phone)}</dd></div>
+      <div class="flex justify-between py-1.5"><dt class="text-kc-mute">Localização</dt><dd class="font-semibold text-right">${esc(p.loc)}</dd></div>
+      <div class="flex justify-between py-1.5"><dt class="text-kc-mute">Membro desde</dt><dd class="font-semibold">${new Date(p.since).toLocaleDateString('pt-PT',{month:'long',year:'numeric'})}</dd></div>
+    </dl>
+    ${extra}
+    <p class="text-xs font-bold text-kc-mute mt-4 mb-1">O QUE ESTE PERFIL PODE FAZER</p>
+    <ul class="text-sm space-y-1">${R.can.map(x=>`<li class="flex gap-2"><span class="text-kc-green mt-0.5">${ico('check',14)}</span><span>${x}</span></li>`).join('')}</ul>
+    <p class="text-xs text-kc-mute mt-2">${R.cannot}</p>
+    <div class="flex flex-wrap justify-end gap-2 mt-4">
+      <button class="btn btn-g" id="pm-logout">Terminar sessão</button>
+      <button class="btn btn-p" id="pm-edit">Editar perfil</button>
+    </div>
+    <p class="text-[11px] text-kc-mute mt-3">Conta simulada, guardada apenas neste navegador.</p>`);
+  $('#pm-edit').addEventListener('click',openEditProfile);
+  $('#pm-logout').addEventListener('click',()=>{Modal.close();logout()});
+}
+function openEditProfile(){
+  const p=cur();
+  Modal.open('Editar perfil',`
+    <div class="space-y-3">
+      <div><label class="lbl" for="e-name">Nome</label><input id="e-name" class="inp" maxlength="60" value="${esc(p.name)}"></div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div><label class="lbl" for="e-prov">Província</label><select id="e-prov" class="inp">${optList(PROVS,p.prov)}</select></div>
+        <div><label class="lbl" for="e-mun">Município / localidade</label><input id="e-mun" class="inp" list="munList" maxlength="40" value="${esc(p.mun||'')}"></div>
+      </div>
+      <div><label class="lbl" for="e-bio">Sobre mim</label><textarea id="e-bio" class="inp" rows="3" maxlength="200">${esc(p.bio||'')}</textarea></div>
+      ${errBox}${modalButtons('Guardar')}
+    </div>`);
+  $('#m-ok').addEventListener('click',()=>{
+    const name=$('#e-name').value.trim().replace(/\s+/g,' '),mun=$('#e-mun').value.trim(),prov=$('#e-prov').value,bio=$('#e-bio').value.trim();
+    if(name.length<3)return mErr('Indique o nome (mínimo 3 letras).');
+    if(mun.length<2)return mErr('Indique o município ou localidade.');
+    const u=state.users.find(x=>x.id===p.id);if(!u)return;
+    const old=u.name;
+    Object.assign(u,{name,prov,mun,loc:`${mun}, ${prov}`,bio});
+    saveUsers();setMe(u);
+    if(old!==name){
+      state.posts.forEach(x=>{if(x.authorId===u.id)x.author=name});savePosts();
+      state.orders.forEach(o=>{if(o.sellerId===u.id)o.seller=name;if(o.buyerId===u.id)o.buyer=name});saveOrders();
+    }
+    renderProfile();applyProfileDefaults();renderFeed();Modal.close();toast('Perfil actualizado.');
+  });
 }
 
 /* ---------- Filtros e pesquisa ---------- */
@@ -814,25 +898,32 @@ function cargoBar(c){
     ${done?'<p class="text-xs font-semibold text-kc-green mt-1">Carga completa — pronta para simulação de transporte.</p>':''}
   </div>`;
 }
-/* Acções contextuais por perfil (regras da secção 9) */
+/* Acções contextuais por perfil — cada papel só vê as funções que lhe pertencem */
+const INSUMO_CATS=['Sementes & Adubos','Equipamentos Agrícolas'];
 function actionsFor(p){
-  const me=cur(),own=p.authorId===me.id,soldOut=p.qty<=0,a=[];
+  const me=cur(),own=p.authorId===me.id,soldOut=p.qty<=0,a=[],k=me.key;
   let hint='';
   if(own){a.push({k:'delete',l:'Eliminar anúncio',c:'btn-g',i:'trash'});return{a,hint:'O seu anúncio'}}
-  const carrier=me.key==='carrier';
   if(p.type==='VENDO'){
     if(soldOut)hint='Produto esgotado';
-    else if(carrier){
+    else if(p.cat==='Transporte & Cargas')hint=k==='carrier'?'Rota de outro transportador':'Rota de transporte publicada — a oferta é gerida pelo transportador';
+    else if(k==='carrier'){
       if(p.cargo)a.push({k:'transport',l:'Oferecer Transporte',c:'btn-t'});
       else hint='Sem carga em formação neste anúncio';
-    }else{
-      a.push({k:'buy',l:'Comprar — Pagamento Seguro',c:'btn-p'});
-      if(p.cat==='Colheitas & Frescos')a.push({k:'swap',l:'Trocar por Insumos',c:'btn-o'});
+    }else if(k==='farmer'){
+      if(INSUMO_CATS.includes(p.cat))a.push({k:'buy',l:'Comprar — Pagamento Seguro',c:'btn-p'});
+      else hint='Produto de outro agricultor';
       if(p.cargo&&p.cargo.have<p.cargo.need)a.push({k:'join',l:'Juntar à Carga',c:'btn-o'});
+    }else{
+      if(INSUMO_CATS.includes(p.cat))hint='Insumos destinados a agricultores';
+      else{
+        a.push({k:'buy',l:'Comprar — Pagamento Seguro',c:'btn-p'});
+        if(p.cat==='Colheitas & Frescos')a.push({k:'swap',l:'Trocar por Insumos',c:'btn-o'});
+      }
     }
   }else{
-    if(me.key==='farmer')a.push({k:'propose',l:'Apresentar Proposta',c:'btn-p'});
-    else hint=carrier?'Anúncio de procura':'Anúncio de procura de outro comprador';
+    if(k==='farmer')a.push({k:'propose',l:'Apresentar Proposta',c:'btn-p'});
+    else hint=k==='carrier'?'Anúncio de procura':'Anúncio de procura de outro comprador';
   }
   return{a,hint};
 }
@@ -958,11 +1049,14 @@ function closeComposer(){
   $('#composerForm').classList.add('hidden');$('#composerOpen').classList.remove('hidden');$('#voiceQuick').classList.remove('hidden');
 }
 function applyProfileDefaults(){
-  const p=cur();
-  state.type=p.defType;
-  $('#f-cat').value=p.defCat;
-  $('#f-unit').value=p.defCat==='Transporte & Cargas'?'Toneladas':'Sacos';
-  $('#f-prov').value=p.defProv;$('#f-mun').value=p.defMun;
+  const p=cur(),R=ROLE[p.key];
+  state.type=R.types[0];
+  $('#f-cat').innerHTML=optList(R.cats);
+  $$('#typeSeg button').forEach(x=>x.style.display=R.types.includes(x.dataset.type)?'':'none');
+  const cat=R.cats[0];
+  $('#f-cat').value=cat;
+  $('#f-unit').value=cat==='Transporte & Cargas'?'Toneladas':'Sacos';
+  $('#f-prov').value=p.prov||'';$('#f-mun').value=p.mun||'';
   syncComposer();
 }
 function clearErrs(){$$('.err').forEach(e=>e.textContent='');$$('.inp.bad').forEach(e=>e.classList.remove('bad'))}
@@ -996,7 +1090,8 @@ function submitPost(e){
   if(!d.prov){setErr('prov','Seleccione a província.');bad=true}
   if(d.mun.length<2){setErr('mun','Indique o município ou localidade.');bad=true}
   if(bad){toast('Verifique os campos assinalados.','err');return}
-  const me=cur();
+  const me=cur(),R=ROLE[me.key];
+  if(!R.types.includes(d.type)||!R.cats.includes(d.cat)){toast('O seu perfil não permite publicar este tipo de anúncio.','err');return}
   state.posts.unshift({
     id:'p'+Date.now().toString(36),authorId:me.id,author:me.name,badge:me.badge,type:d.type,cat:d.cat,product:d.product,desc:d.desc,
     qty:d.qty,unit:d.unit,priceMode:d.priceMode,price:d.priceMode==='negotiable'?0:d.price,
@@ -1025,8 +1120,8 @@ const METHODS=[
 const METHOD_LBL=Object.fromEntries(METHODS.map(m=>[m.k,m.l]));
 const INSUMOS=['Fertilizante NPK','Sementes','Ferramentas agrícolas','Pesticida / herbicida','Outros insumos'];
 const ESCROW='Pagamento Seguro (simulação): na demonstração o valor fica "retido" até o pedido ser concluído. Não é movido dinheiro real e nunca são pedidos PIN nem dados bancários.';
-const defaultWallet=()=>({farmer:125000,buyer:450000,carrier:60000});
-const WALLET_OF={manuel:'farmer',ana:'buyer',carlos:'carrier'};
+const defaultWallet=()=>({manuel:125000,ana:450000,carlos:60000});
+const wOf=id=>state.wallet[id]!==undefined?id:null;
 
 function seedOrders(){
   const now=Date.now(),H=3600000,chain=['Pendente','Confirmado','Em preparação','Em transporte','Concluído'];
@@ -1100,7 +1195,7 @@ function openBuy(post){
     ${errBox}${modalButtons('Confirmar pagamento')}</div>`);
   const $q=$('#b-qty'),$p=$('#b-price'),sum=$('#b-sum');
   const upd=()=>{
-    const q=parseFloat($q.value)||0,unit=nego?(parseFloat($p.value)||0):ref,sub=Math.round(q*unit),bal=state.wallet[state.profile];
+    const q=parseFloat($q.value)||0,unit=nego?(parseFloat($p.value)||0):ref,sub=Math.round(q*unit),bal=state.wallet[cur().id];
     sum.innerHTML=`<div class="flex justify-between"><span class="text-kc-mute">Subtotal</span><strong>${kz(sub)}</strong></div>
       <div class="flex justify-between"><span class="text-kc-mute">Saldo de demonstração</span><span>${kz(bal)}</span></div>
       <div class="flex justify-between"><span class="text-kc-mute">Saldo após a compra</span><span class="${bal-sub<0?'text-red-600 font-semibold':''}">${kz(bal-sub)}</span></div>`;
@@ -1113,7 +1208,7 @@ function openBuy(post){
     if(intU&&!Number.isInteger(q))return mErr(`A quantidade em ${post.unit.toLowerCase()} tem de ser um número inteiro.`);
     if(q>post.qty)return mErr(`Só existem ${qtyTxt(post.qty,post.unit)} disponíveis.`);
     if(!(unit>0))return mErr('Indique o preço por unidade que propõe (maior que zero).');
-    const sub=Math.round(q*unit),bal=state.wallet[state.profile];
+    const sub=Math.round(q*unit),bal=state.wallet[cur().id];
     if(bal<sub)return mErr(`Saldo de demonstração insuficiente: tem ${kz(bal)} e faltam ${kz(sub-bal)}.`);
     const method=($('input[name=b-method]:checked')||{}).value||'saldo';
     modalWorking('A processar pagamento simulado…',`${METHOD_LBL[method]} · sem transacção real`);
@@ -1122,8 +1217,8 @@ function openBuy(post){
 }
 function finishBuy(postId,q,unit,sub,method){
   const me=cur(),live=state.posts.find(x=>x.id===postId);
-  if(!live||live.qty<q||state.wallet[state.profile]<sub){Modal.close();return toast('Não foi possível concluir: a disponibilidade ou o saldo mudou.','err')}
-  state.wallet[state.profile]-=sub;
+  if(!live||live.qty<q||state.wallet[cur().id]<sub){Modal.close();return toast('Não foi possível concluir: a disponibilidade ou o saldo mudou.','err')}
+  state.wallet[cur().id]-=sub;
   if(live.priceMode==='total'){live.price=Math.round(live.price/live.qty);live.priceMode='unit'}
   live.qty=Math.round((live.qty-q)*1000)/1000;
   const o=createOrder({kind:'compra',postId:live.id,product:live.product,unit:live.unit,sellerId:live.authorId,seller:live.author,buyerId:me.id,buyer:me.name,qty:q,unitPrice:unit,total:sub,method,status:'Pendente'});
@@ -1342,12 +1437,12 @@ function advanceOrder(id){
   const o=state.orders.find(x=>x.id===id);if(!o||!canAdvance(o))return;
   o.status=NEXT[o.status];o.history.push({s:o.status,ts:Date.now()});
   if(o.status==='Concluído'){
-    if(o.kind==='compra'){const w=WALLET_OF[o.sellerId];if(w){state.wallet[w]+=o.total;saveWallet()}}
+    if(o.kind==='compra'){const w=wOf(o.sellerId);if(w){state.wallet[w]+=o.total;saveWallet()}}
     if(o.kind==='permuta'){const p=state.posts.find(x=>x.id===o.postId);if(p){p.qty=Math.max(0,Math.round((p.qty-o.qty)*1000)/1000);savePosts();renderFeed()}}
     if(o.kind==='transporte'&&!o.seed)releaseCap(o.qty);
   }
   saveOrders();renderOrders();renderProfile();
-  toast(`Pedido ${o.id}: ${o.status}`+(o.status==='Concluído'&&o.kind==='compra'&&WALLET_OF[o.sellerId]?' — valor libertado ao vendedor (simulado).':''),'info');
+  toast(`Pedido ${o.id}: ${o.status}`+(o.status==='Concluído'&&o.kind==='compra'&&wOf(o.sellerId)?' — valor libertado ao vendedor (simulado).':''),'info');
 }
 function cancelOrder(id){
   const o=state.orders.find(x=>x.id===id);if(!o||!canCancel(o))return;
@@ -1356,7 +1451,7 @@ function cancelOrder(id){
   if(!o.seed){
     const p=state.posts.find(x=>x.id===o.postId);
     if(o.kind==='compra'){
-      const bw=WALLET_OF[o.buyerId];if(bw){state.wallet[bw]+=o.total;saveWallet()}
+      const bw=wOf(o.buyerId);if(bw){state.wallet[bw]+=o.total;saveWallet()}
       if(p){p.qty=Math.round((p.qty+o.qty)*1000)/1000;savePosts()}
     }
     if(o.kind==='carga'&&p&&p.cargo){p.cargo.have=Math.max(0,Math.round((p.cargo.have-o.qty)*100)/100);savePosts()}
@@ -1391,10 +1486,10 @@ function seedLoads(){
 }
 state.loads=store.get('loads',null)||seedLoads();
 if(!store.get('loads',null))store.set('loads',state.loads);
-state.cap=store.get('cap',null)||{avail:1200};
+state.caps=store.get('caps',null)||{carlos:{avail:1200}};state.cap={avail:0};
 const saveLoads=()=>store.set('loads',state.loads);
-const saveCap=()=>store.set('cap',state.cap);
-function releaseCap(kg){state.cap.avail=Math.min(CAP_TOTAL,Math.round((state.cap.avail+kg)*100)/100);saveCap()}
+const saveCap=()=>store.set('caps',state.caps);
+function releaseCap(kg){state.cap.avail=Math.min(cur().capTotal||CAP_TOTAL,Math.round((state.cap.avail+kg)*100)/100);saveCap()}
 
 /* ---------- Dados de transporte ---------- */
 function loadInfo(l){
@@ -1551,7 +1646,7 @@ function startVoice(){
     setTimeout(done,1200);
   }
   function done(){
-    const v=VOICE[voiceIdx++%VOICE.length],f=v.f;
+    const pool=VOICE.filter(x=>x.f.type===ROLE[cur().key].types[0]&&ROLE[cur().key].cats.includes(x.f.cat)),v=pool[voiceIdx++%pool.length],f=v.f;
     voiceFill(f);
     const price=f.pmode==='negotiable'?'Negociável':`${kz(f.price)} / ${UNIT_SING[f.unit]||'unidade'}`;
     box.innerHTML=`<p class="text-xs text-kc-mute">Transcrição (simulada):</p>
@@ -1581,13 +1676,23 @@ function uPublish(){
   toast(`Anúncio "${d.product}" publicado via USSD.`);
   U.d={ref:'PUB-'+post.id.slice(-5).toUpperCase()};U.stack=[];U.st='pub_done';return true;
 }
+const uHomeOpts=()=>{
+  const k=cur().key;
+  return k==='carrier'?[['Ver cargas e transporte','t_list'],['Procurar produtos','s_cat']]
+    :k==='buyer'?[['Publicar pedido de compra','pub_buy'],['Procurar produtos','s_cat']]
+    :[['Publicar produto à venda','pub_sell'],['Procurar produtos','s_cat'],['Ver oportunidades de transporte','t_list']];
+};
 const U_SCR={
-  home:{t:()=>'KambaCampo USSD\n*456#\nBem-vindo ao KambaCampo\n1. Publicar produto\n2. Procurar produtos\n3. Ver oportunidades de transporte\n0. Sair',
-    on:v=>v==='1'?uGo('pub_type'):v==='2'?uGo('s_cat'):v==='3'?uGo('t_list'):v==='0'?uEnd('Sessão terminada.\nObrigado por usar o KambaCampo.'):false},
+  home:{t:()=>`KambaCampo USSD\n*456#\nOlá, ${cur().name.split(' ')[0]}\n${uHomeOpts().map((o,i)=>`${i+1}. ${o[0]}`).join('\n')}\n0. Sair`,
+    on:v=>{
+      if(v==='0')return uEnd('Sessão terminada.\nObrigado por usar o KambaCampo.');
+      const o=uHomeOpts();if(!uNum(v,o.length))return false;
+      const t=o[+v-1][1];
+      if(t==='pub_sell'||t==='pub_buy'){U.d={type:t==='pub_sell'?'VENDO':'COMPRO'};return uGo('pub_prod')}
+      return uGo(t);
+    }},
   end:{t:()=>`${U.d.endMsg}\n\nPrima Enviar para iniciar nova sessão.`,on:()=>false},
   /* --- publicar --- */
-  pub_type:{t:()=>'Publicar produto\n1. Vendo\n2. Compro\n0. Voltar',
-    on:v=>{if(v==='1'||v==='2'){U.d={type:v==='1'?'VENDO':'COMPRO'};return uGo('pub_prod')}return v==='0'?uBack():false}},
   pub_prod:{t:()=>`Produto\n${U_PRODS.map((p,i)=>`${i+1}. ${p}`).join('\n')}\n7. Outro (escrever nome)\n0. Voltar`,
     on:v=>{if(v==='0')return uBack();if(v==='7'){U.d.other=true;return uGo('pub_prod_txt')}
       if(uNum(v,6)){U.d.product=U_PRODS[+v-1];U.d.other=false;return uGo('pub_qty')}return false}},
@@ -1700,32 +1805,33 @@ function toggleLite(){
 /* ---------- Demonstração guiada ---------- */
 const TOUR=[
   {t:'Bem-vindo ao KambaCampo',x:'Esta demonstração guiada mostra, em cerca de um minuto, como a plataforma liga agricultores, compradores e transportadores. Todos os dados são simulados.'},
-  {sel:'#profileSel',view:'feed',t:'Três perfis de demonstração',x:'Alterne entre Agricultor, Comprador Urbano e Transportador. O perfil, as estatísticas e as acções mudam conforme o papel.'},
+  {sel:'#userBtn',view:'feed',t:'A sua conta e o seu perfil',x:'Cada utilizador entra com a sua conta e só vê as funções do seu papel: Agricultor, Comprador Urbano ou Transportador. Aqui pode ver o perfil, mudar de conta de demonstração ou terminar sessão.'},
   {sel:'#filters',view:'feed',t:'Pesquisa e filtros instantâneos',x:'Combine a pesquisa global com intenção (Vendo/Compro), categoria e província. Com ligação lenta, "Poupar dados" esconde as imagens.'},
-  {sel:'#composer',view:'feed',t:'Publicar em segundos — ou por voz',x:'Crie anúncios VENDO ou COMPRO. "Publicar por voz" simula uma gravação e preenche o formulário, que pode rever antes de publicar.'},
+  {sel:'#composer',view:'feed',t:'Publicar em segundos — ou por voz',x:'O formulário adapta-se ao perfil: agricultores publicam VENDO, compradores COMPRO e transportadores rotas. "Publicar por voz" simula uma gravação e preenche os campos.'},
   {sel:'[data-post="s1"] .bg-kc-bg',view:'feed',t:'Agrupamento de carga',x:'Vários produtores juntam quilos até encher um camião. A barra mostra o progresso e a carga nunca ultrapassa a capacidade.'},
-  {sel:'[data-act="buy"]',view:'feed',t:'Compra com Pagamento Seguro',x:'Pagamento simulado (Multicaixa Express, Unitel Money ou saldo). Na demonstração o valor fica "retido" até o pedido ser concluído.'},
+  {r:['farmer','buyer'],sel:'[data-act="buy"]',view:'feed',t:'Compra com Pagamento Seguro',x:'Pagamento simulado (Multicaixa Express, Unitel Money ou saldo). Na demonstração o valor fica "retido" até o pedido ser concluído.'},
   {sel:'#ussdBtn',view:'feed',t:'Sem smartphone: USSD *456#',x:'Quem só tem um telemóvel básico publica, procura produtos e consulta transporte por menus numéricos, sem internet.'},
   {sel:'NAV_orders',t:'Pedidos com estados',x:'Pendente → Confirmado → Em preparação → Em transporte → Concluído. Tudo fica guardado no navegador.'},
-  {sel:'NAV_transport',t:'Transporte e cargas',x:'Os transportadores vêem as cargas, a capacidade em falta e oferecem o seu veículo. Várias ofertas somam-se até cobrir a carga.'},
-  {t:'Pronto!',x:'Experimente trocar de perfil e fazer uma compra, uma permuta ou uma oferta de transporte. Pode repetir esta demonstração quando quiser.'}
+  {r:['farmer','carrier'],sel:'NAV_transport',t:'Transporte e cargas',x:'Os transportadores vêem as cargas, a capacidade em falta e oferecem o seu veículo. Várias ofertas somam-se até cobrir a carga.'},
+  {t:'Pronto!',x:'Experimente outra conta de demonstração no menu do utilizador para ver como muda a experiência. Pode repetir esta demonstração quando quiser.'}
 ];
-const T={i:0,open:false,el:null};
+const T={i:0,open:false,el:null,steps:[]};
+const tourSteps=()=>TOUR.filter(x=>!x.r||x.r.includes(cur().key));
 function tourTarget(s){
   if(!s.sel)return null;
   const q=s.sel.startsWith('NAV_')?`.bnav [data-view="${s.sel.slice(4)}"],#topNav [data-view="${s.sel.slice(4)}"]`:s.sel;
   return [...document.querySelectorAll(q)].find(e=>e.getClientRects().length>0)||null;
 }
 function tourShow(){
-  const s=TOUR[T.i];
+  const s=T.steps[T.i];
   if(s.view&&document.body.dataset.view!==s.view)setView(s.view);
   else if(!s.view&&s.sel&&!tourTarget(s)){/* nav oculta: segue sem destaque */}
   const el=tourTarget(s);T.el=el;
-  $('#tourStep').textContent=`Passo ${T.i+1} de ${TOUR.length}`;
+  $('#tourStep').textContent=`Passo ${T.i+1} de ${T.steps.length}`;
   $('#tourT').textContent=s.t;$('#tourX').textContent=s.x;
-  $('#tourDots').innerHTML=TOUR.map((_,i)=>`<i class="${i===T.i?'on':''}"></i>`).join('');
+  $('#tourDots').innerHTML=T.steps.map((_,i)=>`<i class="${i===T.i?'on':''}"></i>`).join('');
   $('#tourPrev').style.visibility=T.i?'visible':'hidden';
-  $('#tourNext').textContent=T.i===TOUR.length-1?'Concluir':'Seguinte';
+  $('#tourNext').textContent=T.i===T.steps.length-1?'Concluir':'Seguinte';
   if(el){const tall=el.getBoundingClientRect().height>innerHeight*.6;el.scrollIntoView({block:tall?'start':'center',behavior:'auto'})}
   requestAnimationFrame(()=>tourPlace(T.el));
 }
@@ -1747,13 +1853,13 @@ function tourPlace(el){
 function startTour(){
   if(T.open)return;
   Modal.close();if(!$('#ussd').hidden)uClose();
-  T.i=0;T.open=true;$('#tour').hidden=false;document.body.style.overflow='hidden';tourShow();
+  T.steps=tourSteps();T.i=0;T.open=true;$('#tour').hidden=false;document.body.style.overflow='hidden';tourShow();
   $('#tourNext').focus({preventScroll:true});
 }
 function endTour(){T.open=false;$('#tour').hidden=true;document.body.style.overflow='';window.scrollTo({top:0})}
 function tourGo(d){
   const n=T.i+d;
-  if(n>=TOUR.length)return endTour();
+  if(n>=T.steps.length)return endTour();
   if(n<0)return;
   T.i=n;tourShow();
 }
@@ -1785,8 +1891,149 @@ function bindPolish(){
   addEventListener('online',()=>toast('Ligação reposta.','info'));
 }
 
+/* =====================================================================
+   AUTENTICAÇÃO E PERFIS (simulado) — login, registo, sessão, menu do utilizador
+   Nada é enviado para servidores; a palavra-passe fica apenas como hash local.
+   ===================================================================== */
+const normPhone=x=>{let d=String(x).replace(/[\s\-().]/g,'');if(d.startsWith('+244'))d=d.slice(4);else if(d.startsWith('00244'))d=d.slice(5);else if(d.length===12&&d.startsWith('244'))d=d.slice(3);return d};
+const phoneOk=d=>/^9\d{8}$/.test(d);
+const fmtPhone=d=>'+244 '+String(d).replace(/(\d{3})(\d{3})(\d{3})/,'$1 $2 $3');
+function setMe(u){
+  state.me=Object.assign({},u,{role:ROLE[u.key].lbl});
+  state.cap=state.caps[u.id]||(state.caps[u.id]={avail:u.key==='carrier'?(u.capTotal||0):0});
+  document.body.dataset.role=u.key;
+}
+function setLbl(b,t){const n=b.lastChild;if(n&&n.nodeType===3)n.nodeValue=t;else b.append(t)}
+function applyRoleUI(){
+  const R=ROLE[cur().key];
+  $$('.bnav button,#topNav button').forEach(b=>{
+    const v=b.dataset.view;
+    if(v==='orders')setLbl(b,R.nav.orders);
+    if(v==='transport'){setLbl(b,R.nav.transport);b.style.display=R.transport?'':'none'}
+  });
+  $('#composerHint').textContent={farmer:'Tem colheitas para vender? Publique um anúncio…',buyer:'Procura algum produto? Publique um pedido de compra…',carrier:'Tem espaço livre no veículo? Publique uma rota…'}[cur().key];
+  closeUserMenu();
+}
+function enterApp(){
+  state.filters={intent:'all',cat:'all',prov:'all',mine:false,cargo:false};state.q='';$('#q').value='';
+  applyRoleUI();
+  renderProfile();applyProfileDefaults();resetComposer();closeComposer();syncFilterUI();renderFeed();
+  setView('feed');
+}
+function login(u){
+  setMe(u);store.set('session',u.id);
+  document.body.classList.add('authed');
+  enterApp();
+}
+function logout(){
+  closeUserMenu();Modal.close();if(T.open)endTour();if(!$('#ussd').hidden)uClose();
+  store.set('session',null);state.me=null;delete document.body.dataset.role;
+  document.body.classList.remove('authed');
+  showAuth('login');window.scrollTo({top:0});
+}
+function switchDemo(id){
+  const u=state.users.find(x=>x.id===id);if(!u)return;
+  closeUserMenu();Modal.close();if(T.open)endTour();if(!$('#ussd').hidden)uClose();
+  login(u);toast(`Sessão iniciada como ${u.name} · ${ROLE[u.key].lbl}`,'info');
+}
+/* --- menu do utilizador --- */
+function renderUserMenu(){
+  const p=cur(),R=ROLE[p.key];
+  const demos=state.users.filter(u=>u.demo&&u.id!==p.id);
+  $('#userMenu').innerHTML=`
+    <div class="flex items-center gap-3 p-2">${avatar(p.name,44)}<div class="min-w-0"><p class="font-bold text-sm truncate">${esc(p.name)}</p><p class="mt-0.5"><span class="chip rchip-${p.key}">${ico(R.ico,12)}${R.lbl}</span></p><p class="text-[11px] text-kc-mute mt-0.5">${fmtPhone(p.phone)}</p></div></div>
+    <div class="border-t border-kc-line my-1"></div>
+    <button class="umenu-i" data-um="profile"><span class="text-kc-green">${ico('user',16)}</span>Ver o meu perfil</button>
+    <button class="umenu-i" data-um="tour"><span class="text-kc-soil">${ico('play',16)}</span>Demonstração guiada</button>
+    ${demos.length?`<p class="text-[11px] font-bold text-kc-mute px-2 pt-2 pb-1">MUDAR PARA CONTA DE DEMONSTRAÇÃO</p>`+demos.map(u=>`<button class="umenu-i" data-um="demo" data-id="${u.id}">${avatar(u.name,26)}<span class="min-w-0"><span class="block text-[13px] font-semibold truncate">${esc(u.name)}</span><span class="block text-[11px] text-kc-mute">${ROLE[u.key].lbl}</span></span></button>`).join(''):''}
+    <div class="border-t border-kc-line my-1"></div>
+    <button class="umenu-i text-red-700 hover:!bg-red-50" data-um="logout"><span>${ico('user',16)}</span>Terminar sessão</button>`;
+}
+function openUserMenu(){renderUserMenu();$('#userMenu').classList.remove('hidden');$('#userBtn').setAttribute('aria-expanded','true')}
+function closeUserMenu(){const m=$('#userMenu');if(m){m.classList.add('hidden');$('#userBtn').setAttribute('aria-expanded','false')}}
+/* --- ecrã de entrada --- */
+let regRole='farmer';
+function authErrClear(){$$('#auth .err').forEach(e=>e.textContent='');$$('#auth .inp.bad').forEach(e=>e.classList.remove('bad'))}
+function authErr(id,msg,inp){$('#ae-'+id).textContent=msg;if(inp)$(inp).classList.add('bad')}
+function authTab(t){
+  authErrClear();
+  $$('#authTabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  $('#loginForm').classList.toggle('hidden',t!=='login');
+  $('#regForm').classList.toggle('hidden',t!=='register');
+}
+function renderDemoAccts(){
+  $('#demoAccts').innerHTML=state.users.filter(u=>u.demo).map(u=>`<button type="button" class="demo-btn" data-demo="${u.id}">${avatar(u.name,40)}<span class="min-w-0 flex-1"><span class="block text-sm font-bold truncate">${esc(u.name)}</span><span class="block text-xs text-kc-mute">${ROLE[u.key].lbl} · ${esc(u.loc)}</span></span><span class="chip rchip-${u.key}">Entrar</span></button>`).join('');
+}
+function showAuth(tab){
+  renderDemoAccts();authTab(tab||'login');
+  $('#l-pass').value='';
+}
+function setRegRole(k){
+  regRole=k;
+  $$('#rRole .rolecard').forEach(b=>b.classList.toggle('on',b.dataset.role===k));
+  $('#rCarrier').classList.toggle('hidden',k!=='carrier');
+}
+function setupAuth(){
+  $$('[data-ico-s]').forEach(el=>el.innerHTML=ico(el.dataset.icoS,18));
+  $('#rRole').innerHTML=Object.entries(ROLE).map(([k,R])=>`<button type="button" class="rolecard${k===regRole?' on':''}" data-role="${k}" role="radio" aria-checked="${k===regRole}"><span class="ri" style="background:${R.color}">${ico(R.ico,18)}</span><span><span class="block text-sm font-bold">${R.lbl}</span><span class="block text-xs text-kc-mute">${R.desc}</span></span></button>`).join('');
+  $('#r-prov').innerHTML='<option value="">Seleccione…</option>'+optList(PROVS);
+  $('#r-veh').innerHTML=VEHICLES.map(([n,c])=>`<option value="${esc(n)}">${esc(n)} — ${fmtNum(c)} kg</option>`).join('');
+  $('#r-veh').value='Canter 2T';
+  const vinfo=()=>{const v=VEHICLES.find(x=>x[0]===$('#r-veh').value);$('#r-vehInfo').textContent=v?`Capacidade total: ${fmtNum(v[1])} kg (controlada automaticamente nas ofertas).`:''};
+  vinfo();$('#r-veh').addEventListener('change',vinfo);
+  $('#authTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)authTab(b.dataset.tab)});
+  $('#auth').addEventListener('click',e=>{
+    const g=e.target.closest('[data-tab-go]');if(g){authTab(g.dataset.tabGo);return}
+    const r=e.target.closest('.rolecard');if(r){setRegRole(r.dataset.role);return}
+    const d=e.target.closest('[data-demo]');if(d){const u=state.users.find(x=>x.id===d.dataset.demo);if(u){login(u);toast(`Bem-vindo, ${u.name.split(' ')[0]}! Perfil: ${ROLE[u.key].lbl}.`)}}
+  });
+  $('#auth').addEventListener('input',e=>{if(e.target.classList.contains('inp')){e.target.classList.remove('bad');const er=$('#ae-'+e.target.id.replace(/^(l|r)-/,(m,c)=>c+'-'));if(er)er.textContent='';$('#ae-login').textContent=''}});
+  $('#loginForm').addEventListener('submit',doLogin);
+  $('#regForm').addEventListener('submit',doRegister);
+}
+function doLogin(e){
+  e.preventDefault();authErrClear();
+  const ph=normPhone($('#l-phone').value),pw=$('#l-pass').value;let bad=false;
+  if(!phoneOk(ph)){authErr('l-phone','Número inválido. Use 9 dígitos a começar por 9.','#l-phone');bad=true}
+  if(!pw){authErr('l-pass','Introduza a palavra-passe.','#l-pass');bad=true}
+  if(bad)return;
+  const u=state.users.find(x=>x.phone===ph);
+  if(!u||u.pass!==hp(pw)){$('#ae-login').textContent='Número ou palavra-passe incorrectos.';return}
+  const btn=$('#loginBtn');btn.disabled=true;btn.textContent='A entrar…';
+  setTimeout(()=>{btn.disabled=false;btn.textContent='Entrar';$('#l-phone').value='';$('#l-pass').value='';login(u);toast(`Bem-vindo, ${u.name.split(' ')[0]}! Perfil: ${ROLE[u.key].lbl}.`)},450);
+}
+function doRegister(e){
+  e.preventDefault();authErrClear();
+  const name=$('#r-name').value.trim().replace(/\s+/g,' '),ph=normPhone($('#r-phone').value),prov=$('#r-prov').value,mun=$('#r-mun').value.trim(),pw=$('#r-pass').value,pw2=$('#r-pass2').value;
+  let bad=false;
+  if(!/^[A-Za-zÀ-ÿ' .-]{3,60}$/.test(name)||!name.includes(' ')){authErr('r-name','Indique o nome e o apelido (só letras).','#r-name');bad=true}
+  if(!phoneOk(ph)){authErr('r-phone','Número inválido. Use 9 dígitos a começar por 9.','#r-phone');bad=true}
+  else if(state.users.some(u=>u.phone===ph)){authErr('r-phone','Já existe uma conta com este número.','#r-phone');bad=true}
+  if(!prov){authErr('r-prov','Seleccione a província.','#r-prov');bad=true}
+  if(mun.length<2){authErr('r-mun','Indique o município ou localidade.','#r-mun');bad=true}
+  if(pw.length<6){authErr('r-pass','Mínimo de 6 caracteres.','#r-pass');bad=true}
+  if(pw2!==pw){authErr('r-pass2','As palavras-passe não coincidem.','#r-pass2');bad=true}
+  if(!$('#r-terms').checked){authErr('r-terms','Aceite para continuar.');bad=true}
+  if(bad){toast('Verifique os campos assinalados.','err');return}
+  const R=ROLE[regRole],veh=VEHICLES.find(v=>v[0]===$('#r-veh').value)||VEHICLES[2];
+  const u={id:'u'+Date.now().toString(36),name,phone:ph,pass:hp(pw),key:regRole,loc:`${mun}, ${prov}`,prov,mun,badge:R.pending,bio:R.bio,
+    vehicle:regRole==='carrier'?veh[0]:null,capTotal:regRole==='carrier'?veh[1]:0,demo:false,since:Date.now()};
+  state.users.push(u);saveUsers();
+  state.wallet[u.id]=100000;saveWallet();
+  if(regRole==='carrier'){state.caps[u.id]={avail:u.capTotal};saveCap()}
+  $('#regForm').reset();setRegRole('farmer');
+  login(u);
+  Modal.open(`Conta criada, ${name.split(' ')[0]}!`,`
+    <p class="text-sm">A sua conta de <strong>${R.lbl}</strong> está pronta. Recebeu <strong>${kz(100000)}</strong> de saldo fictício para experimentar.</p>
+    <p class="text-xs font-bold text-kc-mute mt-4 mb-1">PRIMEIROS PASSOS</p>
+    <ul class="text-sm space-y-1.5">${R.welcome.map(x=>`<li class="flex gap-2"><span class="text-kc-green mt-0.5">${ico('check',14)}</span><span>${x}</span></li>`).join('')}</ul>
+    <div class="flex justify-end gap-2 mt-4"><button class="btn btn-g" data-close>Explorar</button><button class="btn btn-p" id="w-tour">Demonstração guiada</button></div>`);
+  $('#w-tour').addEventListener('click',()=>{Modal.close();startTour()});
+}
+
 /* ---------- Navegação por vistas (mobile/tablet) ---------- */
 function setView(v){
+  if(v==='transport'&&!ROLE[cur().key].transport)v='feed';
   if(v==='publish'){
     document.body.dataset.view='feed';markNav('publish');
     openComposer();$('#composer').scrollIntoView({behavior:'smooth',block:'start'});return;
@@ -1830,37 +2077,29 @@ function onShortcut(k){
   if(k==='orders'){setView('orders');return}
   if(k==='transport'){setView('transport');return}
   if(k==='tour'){startTour();return}
+  if(k==='logout'){logout();return}
   setView('feed');
   if(k==='mine'){f.mine=true}
   if(k==='compro'){f.intent='COMPRO'}
   if(k==='vendo'){f.intent='VENDO'}
   if(k==='cargo'){f.cargo=true}
+  if(k==='insumos'){f.cat='Sementes & Adubos'}
   syncFilterUI();renderFeed();
   $('#filters').scrollIntoView({behavior:'smooth',block:'start'});
 }
 
 /* ---------- Eventos ---------- */
 function bind(){
-  $('#authLoginTab').addEventListener('click',()=>setAuthMode('login'));
-  $('#authRegisterTab').addEventListener('click',()=>setAuthMode('register'));
-  $('#authForm').addEventListener('submit',submitAuth);
-  $('#authRole').value=state.profile;
-  if(store.get('authSession',false))$('#authGate').hidden=true;
-  syncProfileSelector();
-  $('#logoutBtn').addEventListener('click',()=>{
-    store.set('authSession',false);
-    syncProfileSelector();
-    $('#authRole').value=state.profile;
-    $('#authPhone').value='';$('#authPassword').value='';$('#authName').value='';
-    setAuthMode('login');$('#authGate').hidden=false;
+  $('#userBtn').addEventListener('click',e=>{e.stopPropagation();$('#userMenu').classList.contains('hidden')?openUserMenu():closeUserMenu()});
+  $('#userMenu').addEventListener('click',e=>{
+    const b=e.target.closest('[data-um]');if(!b)return;
+    const k=b.dataset.um;closeUserMenu();
+    if(k==='profile')viewProfileModal();
+    else if(k==='tour')startTour();
+    else if(k==='logout')logout();
+    else if(k==='demo')switchDemo(b.dataset.id);
   });
-  $('#profileSel').value=state.profile;
-  $('#profileSel').addEventListener('change',e=>{
-    state.profile=e.target.value;saveProfile();
-    state.filters.mine=false;
-    renderProfile();applyProfileDefaults();syncFilterUI();renderFeed();
-    toast(`Perfil de demonstração: ${cur().role}`,'info');
-  });
+  document.addEventListener('click',e=>{if(!e.target.closest('#userMenu')&&!e.target.closest('#userBtn'))closeUserMenu()});
   $('#q').addEventListener('input',debounce(e=>{state.q=e.target.value.trim();renderFeed()},120));
   $('#intentSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.filters.intent=b.dataset.intent;syncFilterUI();renderFeed()});
   $('#flt-cat').addEventListener('change',e=>{state.filters.cat=e.target.value;renderFeed()});
@@ -1897,15 +2136,15 @@ function bind(){
   $('#colRight').addEventListener('click',e=>{if(e.target.closest('[data-cargo-focus]')){state.filters.cargo=true;setView('feed');renderFeed()}});
   $$('.bnav button,#topNav button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
   $('#resetDemo').addEventListener('click',()=>{
-    if(!confirm('Repor todos os dados de demonstração? Os anúncios criados serão apagados.'))return;
-    store.clear();state.posts=seedPosts();state.profile='farmer';state.orders=seedOrders();state.wallet=defaultWallet();state.loads=seedLoads();state.cap={avail:1200};$('#profileSel').value='farmer';
-    clearFilters();renderProfile();applyProfileDefaults();renderFeed();toast('Dados de demonstração repostos.','info');
+    if(!confirm('Repor todos os dados de demonstração? Os anúncios e as contas criadas serão apagados.'))return;
+    store.clear();state.users=seedUsers();state.posts=seedPosts();state.orders=seedOrders();state.wallet=defaultWallet();state.loads=seedLoads();state.caps={carlos:{avail:1200}};state.cap={avail:0};
+    logout();toast('Dados de demonstração repostos.','info');
   });
   $('#logo').addEventListener('click',e=>{e.preventDefault();setView('feed')});
   bindOrders();bindPhase3();bindPolish();
 
   $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.closest('[data-close]'))Modal.close()});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')Modal.close()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){Modal.close();closeUserMenu()}});
 }
 
 /* ---------- Inicialização ---------- */
@@ -1915,14 +2154,13 @@ function init(){
   $('#ico-mic').innerHTML=ico('mic',16);$('#ico-mic2').innerHTML=ico('mic',16);$('#ico-phone').innerHTML=ico('phone',18);
   $$('[data-ico]').forEach(el=>el.innerHTML=ico(el.dataset.ico,22));
   setupSelects();
-  renderProfile();
-  applyProfileDefaults();
-  syncFilterUI();
-  renderFeed();
   initActivity();
   renderPrices();
   initPolish();
+  setupAuth();
   bind();
+  const sid=store.get('session',null),u=sid&&state.users.find(x=>x.id===sid);
+  if(u)login(u);else showAuth('login');
 }
 init();
 </script>
