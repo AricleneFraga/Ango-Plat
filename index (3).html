@@ -1,0 +1,1930 @@
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KambaCampo — Mercado agrícola digital</title>
+<meta name="theme-color" content="#1B5E20">
+<meta name="description" content="KambaCampo — plataforma de agronegócio que liga agricultores, compradores e transportadores em Angola, com publicação por voz e USSD *456#. Protótipo de demonstração.">
+<meta property="og:title" content="KambaCampo — Mercado agrícola digital">
+<meta property="og:description" content="Do campo ao mercado: agricultores, compradores e transportadores numa só plataforma, pensada para pouca internet.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231B5E20'/%3E%3Cpath d='M32 52V30M32 30c0-10 8-15 18-15 0 10-8 15-18 15zM32 38c0-7-5-11-14-11 0 7 5 11 14 11z' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config={theme:{extend:{colors:{kc:{bg:'#F3F2EF',green:'#1B5E20',green2:'#2E7D32',soft:'#E8F5E9',soil:'#E65100',ink:'#1F2937',mute:'#6B7280',line:'#E5E7EB'}}}}}
+</script>
+<style>
+/* ====== BASE ====== */
+html{-webkit-tap-highlight-color:transparent}
+body{background:#F3F2EF;color:#1F2937;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.card{background:#fff;border:1px solid #E5E7EB;border-radius:.75rem;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.inp{width:100%;border:1px solid #E5E7EB;border-radius:.5rem;padding:.55rem .7rem;font-size:16px;background:#fff;color:#1F2937}
+.inp:focus{outline:2px solid rgba(46,125,50,.35);border-color:#2E7D32}
+.inp.bad{border-color:#DC2626}
+.lbl{display:block;font-size:.75rem;font-weight:600;color:#6B7280;margin-bottom:.2rem}
+.err{font-size:.72rem;color:#DC2626;min-height:0;margin-top:.15rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border-radius:9999px;padding:.5rem 1rem;font-weight:600;font-size:.85rem;min-height:40px;transition:background .15s,color .15s;cursor:pointer}
+.btn-p{background:#1B5E20;color:#fff}.btn-p:hover{background:#2E7D32}
+.btn-o{border:1px solid #1B5E20;color:#1B5E20;background:#fff}.btn-o:hover{background:#E8F5E9}
+.btn-t{background:#E65100;color:#fff}.btn-t:hover{background:#BF4400}
+.btn-g{color:#6B7280;background:#F3F4F6}.btn-g:hover{background:#E5E7EB}
+.chip{display:inline-flex;align-items:center;gap:.25rem;border-radius:9999px;padding:.15rem .55rem;font-size:.72rem;font-weight:600}
+.seg button{padding:.4rem .9rem;font-size:.82rem;font-weight:600;border-radius:9999px;color:#6B7280}
+.seg button.on{background:#1B5E20;color:#fff}
+.seg{display:inline-flex;background:#F3F4F6;border-radius:9999px;padding:2px}
+/* ====== LAYOUT ====== */
+.layout{display:grid;gap:1rem;grid-template-columns:minmax(0,1fr)}
+@media(min-width:768px){.layout{grid-template-columns:240px minmax(0,1fr)}}
+@media(min-width:1024px){.layout{grid-template-columns:260px minmax(0,1fr) 300px}.col-left,.col-right{position:sticky;top:4.5rem;align-self:start}}
+@media(max-width:1023px){
+  body[data-view="activity"] .col-center{display:none}
+  body:not([data-view="activity"]) .col-right{display:none}
+}
+@media(max-width:767px){
+  body:not([data-view="profile"]) .col-left{display:none}
+  body[data-view="profile"] .col-center{display:none}
+}
+main{padding-bottom:5rem}
+@media(min-width:1024px){main{padding-bottom:2rem}}
+.bnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:.4rem 0;font-size:.68rem;color:#6B7280;min-height:52px;justify-content:center}
+.bnav button.on{color:#1B5E20;font-weight:700}
+/* ====== VISTA DE PEDIDOS / NAV SUPERIOR ====== */
+body[data-view="orders"] #composer,body[data-view="orders"] #filters,body[data-view="orders"] #feed{display:none}
+body:not([data-view="orders"]) #ordersView{display:none}
+#topNav button{padding:.4rem .9rem;border-radius:9999px;font-size:.85rem;font-weight:600;color:#6B7280}
+#topNav button:hover{background:#F3F4F6}
+#topNav button.on{background:#E8F5E9;color:#1B5E20}
+.spin{width:34px;height:34px;border:4px solid #E5E7EB;border-top-color:#2E7D32;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* ====== TRANSPORTE · VOZ · USSD ====== */
+body[data-view="transport"] #composer,body[data-view="transport"] #filters,body[data-view="transport"] #feed{display:none}
+body:not([data-view="transport"]) #transportView{display:none}
+.wave{display:inline-flex;align-items:center;height:22px}
+.wave i{display:inline-block;width:4px;height:20px;background:#DC2626;margin:0 1.5px;border-radius:2px;animation:wv .9s infinite ease-in-out}
+.wave i:nth-child(2){animation-delay:.15s}.wave i:nth-child(3){animation-delay:.3s}.wave i:nth-child(4){animation-delay:.45s}.wave i:nth-child(5){animation-delay:.6s}
+@keyframes wv{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+.hl{box-shadow:0 0 0 3px rgba(230,81,0,.35)!important}
+@media(prefers-reduced-motion:reduce){.wave i,.spin{animation:none}}
+/* Simulador USSD — CSS próprio (não depende do Tailwind, funciona offline) */
+.ussd-ov{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.55);display:flex;overflow:auto;padding:14px}
+.ussd-ov[hidden]{display:none}
+.ussd-phone{position:relative;margin:auto;width:290px;max-width:100%;background:#2b2f33;border-radius:30px 30px 42px 42px;padding:16px 14px 16px;box-shadow:0 12px 40px rgba(0,0,0,.5);color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.ussd-top{display:flex;justify-content:center;align-items:center;gap:10px;margin-bottom:8px}
+.ussd-spk{width:46px;height:5px;border-radius:3px;background:#111}
+.ussd-brand{font-size:10px;letter-spacing:.25em;color:#9aa3ab}
+.ussd-screen{background:#C5E1A5;color:#1b2a12;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.35;border:3px solid #111;border-radius:6px;padding:8px 9px;height:196px;overflow-y:auto;white-space:pre-wrap;word-break:break-word}
+.ussd-err{color:#b71c1c;font-weight:700}
+.ussd-in{display:block;width:100%;margin-top:8px;background:#E8F5E9;color:#111;border:3px solid #111;border-radius:6px;padding:6px 8px;font:600 16px ui-monospace,Menlo,Consolas,monospace}
+.ussd-row{display:flex;gap:8px;margin-top:8px}
+.ussd-row button{flex:1;min-height:38px;border-radius:9px;font-weight:700;font-size:13px;background:#444b52;color:#fff;cursor:pointer}
+.ussd-row .go{background:#2E7D32}.ussd-row .no{background:#B71C1C}
+.ussd-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}
+.ussd-keys button{min-height:42px;border-radius:12px;background:#3b4147;color:#fff;font-size:18px;font-weight:700;cursor:pointer}
+.ussd-keys button:active,.ussd-row button:active{filter:brightness(1.35)}
+.ussd-x{position:absolute;top:-10px;right:-10px;width:32px;height:32px;border-radius:50%;background:#fff;color:#111;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.4);cursor:pointer}
+.ussd-note{font-size:10px;color:#9aa3ab;text-align:center;margin-top:10px;line-height:1.3}
+/* ====== ACABAMENTOS ====== */
+article.card{transition:box-shadow .2s ease}
+article.card:hover{box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.btn:active{transform:scale(.97)}
+:focus-visible{outline:2px solid #2E7D32;outline-offset:2px}
+.inp:focus-visible{outline:none}
+[data-post],#composer,#filters,#hero{scroll-margin-top:120px}
+#hero[hidden]{display:none}
+body[data-view="orders"] #hero,body[data-view="transport"] #hero{display:none}
+body.lite article[data-post] figure,body.lite article[data-post]>img{display:none}
+body.lite *,body.lite *::before,body.lite *::after{animation:none!important;transition:none!important}
+/* Demonstração guiada */
+#tour[hidden]{display:none}
+#tour{position:fixed;inset:0;z-index:65}
+#tourHi{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(15,23,17,.62);outline:3px solid #FFB74D;pointer-events:none;transition:left .25s,top .25s,width .25s,height .25s}
+#tourCard{position:fixed;width:min(340px,calc(100vw - 24px));background:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 12px 40px rgba(0,0,0,.35);color:#1F2937}
+#tourStep{font-size:11px;font-weight:700;color:#E65100;letter-spacing:.06em;text-transform:uppercase}
+#tourT{font-weight:800;font-size:16px;margin-top:2px}
+#tourX{font-size:13.5px;line-height:1.45;color:#4B5563;margin-top:6px}
+#tourDots{display:flex;gap:4px;margin:12px 0 10px}
+#tourDots i{width:6px;height:6px;border-radius:9999px;background:#E5E7EB}
+#tourDots i.on{width:18px;background:#1B5E20}
+#tourBtns{display:flex;align-items:center;gap:8px}
+#tourBtns .sp{flex:1}
+/* ====== ANIMAÇÕES LEVES ====== */
+@keyframes fin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.fade-in{animation:fin .35s ease-out}
+@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:.35}}
+.live-dot{animation:pulse-dot 1.8s infinite}
+.bar{height:8px;border-radius:9999px;background:#E5E7EB;overflow:hidden}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,#2E7D32,#66BB6A);border-radius:9999px;transition:width .4s}
+@media(prefers-reduced-motion:reduce){.fade-in,.live-dot{animation:none}}
+.auth-gate{position:fixed;inset:0;z-index:80;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(360px,.95fr);background:#fff;overflow:auto}
+.auth-gate[hidden]{display:none}
+.auth-visual{position:relative;min-height:100vh;overflow:hidden;background:#1B5E20;color:#fff}
+.auth-visual img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.auth-visual:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,49,20,.18),rgba(13,49,20,.82))}
+.auth-visual-copy{position:absolute;z-index:1;left:clamp(24px,6vw,88px);right:clamp(24px,6vw,72px);top:50%;transform:translateY(-50%);max-width:620px}
+.auth-panel{display:flex;align-items:center;justify-content:center;padding:36px clamp(22px,6vw,84px);background:#F3F2EF}
+.auth-box{width:100%;max-width:420px}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:#E7E8E4;border-radius:10px}
+.auth-tabs button{min-height:42px;border-radius:7px;color:#59635B;font-size:.88rem;font-weight:700}
+.auth-tabs button.on{background:#fff;color:#1B5E20;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.auth-form{margin-top:24px}
+.auth-note{border-left:3px solid #E65100;background:#FFF7ED;padding:10px 12px;color:#713B16;font-size:.76rem;line-height:1.45}
+#profileSel:disabled{opacity:.65;cursor:not-allowed}
+@media(max-width:760px){.auth-gate{grid-template-columns:1fr}.auth-visual{min-height:220px;height:30vh}.auth-visual-copy{left:24px;right:24px}.auth-visual-copy h1{font-size:1.55rem}.auth-visual-copy p{display:none}.auth-panel{min-height:70vh;padding:28px 22px}.auth-box{max-width:460px}}
+@media(max-width:380px){.auth-panel{padding:24px 16px}.auth-visual{height:25vh;min-height:180px}}
+</style>
+</head>
+<body data-view="feed">
+
+<!-- ================= ACESSO DE DEMONSTRAÇÃO ================= -->
+<section id="authGate" class="auth-gate" aria-label="Acesso ao KambaCampo">
+  <div class="auth-visual">
+    <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1600&q=85" alt="Campos agrícolas verdes sob a luz do dia">
+    <div class="auth-visual-copy">
+      <a href="#" class="inline-flex items-center gap-2 mb-7" aria-label="KambaCampo">
+        <span class="w-10 h-10 rounded-lg bg-white/15 flex items-center justify-center"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-9"/><path d="M12 12c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M12 15c0-3-2-5-6-5 0 3 2 5 6 5z"/></svg></span>
+        <span class="font-extrabold text-xl">Kamba<span class="text-orange-300">Campo</span></span>
+      </a>
+      <p class="text-xs font-bold uppercase tracking-widest text-green-100">Agronegócio em Angola</p>
+      <h1 class="text-3xl sm:text-4xl font-extrabold leading-tight mt-2">Do campo ao mercado, com mais ligação.</h1>
+      <p class="text-sm sm:text-base text-white/85 mt-3 max-w-lg">Agricultores, compradores e transportadores encontram-se para fazer a produção chegar mais longe.</p>
+    </div>
+  </div>
+  <div class="auth-panel">
+    <div class="auth-box">
+      <p class="text-xs font-bold uppercase tracking-widest text-kc-soil">Bem-vindo ao KambaCampo</p>
+      <h2 id="authTitle" class="text-2xl font-extrabold text-kc-ink mt-2">Entre na demonstração</h2>
+      <p id="authSubtitle" class="text-sm text-kc-mute mt-1">Aceda ao mercado agrícola digital.</p>
+      <div class="auth-tabs mt-6" role="tablist" aria-label="Acesso ou cadastro">
+        <button id="authLoginTab" type="button" class="on" role="tab" aria-selected="true">Entrar</button>
+        <button id="authRegisterTab" type="button" role="tab" aria-selected="false">Criar acesso</button>
+      </div>
+      <form id="authForm" class="auth-form space-y-4" novalidate>
+        <div id="authNameWrap" class="hidden">
+          <label class="lbl" for="authName">Nome completo</label>
+          <input id="authName" class="inp" autocomplete="name" maxlength="60" placeholder="Ex.: Maria Domingos">
+        </div>
+        <div>
+          <label class="lbl" for="authPhone">Número de telefone</label>
+          <input id="authPhone" class="inp" type="tel" autocomplete="tel" inputmode="tel" placeholder="+244 9xx xxx xxx" required>
+        </div>
+        <div>
+          <label class="lbl" for="authPassword">Palavra-passe</label>
+          <input id="authPassword" class="inp" type="password" autocomplete="current-password" minlength="6" placeholder="Pelo menos 6 caracteres" required>
+        </div>
+        <div>
+          <label class="lbl" for="authRole">Perfil</label>
+          <select id="authRole" class="inp">
+            <option value="farmer">Agricultor</option>
+            <option value="buyer">Comprador urbano</option>
+            <option value="carrier">Transportador</option>
+          </select>
+        </div>
+        <p id="authError" class="text-sm text-red-600 min-h-5" role="alert" aria-live="polite"></p>
+        <button id="authSubmit" type="submit" class="btn btn-p w-full !rounded-lg !min-h-12">Continuar na demonstração</button>
+        <p class="auth-note">Este protótipo não tem servidor de autenticação. Os dados de acesso não são verificados nem guardados; use qualquer número e palavra-passe para explorar.</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BARRA SUPERIOR ================= -->
+<header class="fixed top-0 inset-x-0 z-40 bg-white border-b border-kc-line sm:h-14">
+  <div class="max-w-6xl mx-auto sm:h-full px-3 py-2 sm:py-0 flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-4">
+    <a href="#" class="flex items-center gap-2 shrink-0" aria-label="KambaCampo" id="logo">
+      <span class="w-9 h-9 rounded-lg bg-kc-green flex items-center justify-center">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9"/><path d="M12 12c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M12 15c0-3-2-5-6-5 0 3 2 5 6 5z"/><path d="M8 21h8" stroke="#FFB74D"/></svg>
+      </span>
+      <span class="hidden sm:block font-extrabold text-lg tracking-tight text-kc-green">Kamba<span class="text-kc-soil">Campo</span></span>
+    </a>
+    <div class="relative flex-1 max-w-md order-last basis-full sm:order-none sm:basis-auto">
+      <span class="absolute left-3 top-1/2 -translate-y-1/2 text-kc-mute" id="ico-search"></span>
+      <input id="q" type="search" autocomplete="off" placeholder="Pesquisar produto, província, vendedor…" class="inp !pl-9 !rounded-full !py-2 bg-kc-bg" aria-label="Pesquisa global">
+    </div>
+    <nav id="topNav" class="hidden lg:flex items-center gap-1 shrink-0" aria-label="Secções"><button data-view="feed" class="on">Início</button><button data-view="orders">Pedidos</button><button data-view="transport">Transporte</button></nav>
+    <button id="ussdBtn" type="button" class="btn btn-t !px-3 shrink-0 ml-auto sm:ml-0" title="Simular USSD (*456#)"><span id="ico-phone"></span><span class="hidden sm:inline">Simular USSD (*456#)</span><span class="sm:hidden text-xs">*456#</span></button>
+    <label class="shrink-0">
+      <span class="sr-only">Perfil de demonstração</span>
+      <select id="profileSel" class="inp !w-auto !rounded-full !py-2 !text-xs sm:!text-sm !px-2 sm:!px-3 font-semibold text-kc-green border-kc-green2" aria-label="Perfil de demonstração">
+        <option value="farmer">Agricultor</option>
+        <option value="buyer">Comprador Urbano</option>
+        <option value="carrier">Transportador</option>
+      </select>
+    </label>
+    <button id="logoutBtn" type="button" class="btn btn-g !px-3 shrink-0" title="Sair da demonstração">Sair</button>
+  </div>
+</header>
+
+<main class="max-w-6xl mx-auto px-3 pt-[6.75rem] sm:pt-[4.5rem]">
+  <div class="layout">
+
+    <!-- ================= COLUNA ESQUERDA ================= -->
+    <aside class="col-left space-y-3" id="colLeft"></aside>
+
+    <!-- ================= COLUNA CENTRAL ================= -->
+    <section class="col-center space-y-3 min-w-0">
+
+      <!-- Introdução -->
+      <div id="hero" class="relative overflow-hidden rounded-xl text-white p-5 sm:p-6" style="background:linear-gradient(135deg,#1B5E20 0%,#2E7D32 58%,#3F8F43 100%)">
+        <svg class="absolute -right-8 -bottom-10 opacity-10 pointer-events-none" width="240" height="240" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-9"/><path d="M12 12c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M12 15c0-3-2-5-6-5 0 3 2 5 6 5z"/></svg>
+        <button id="heroClose" type="button" class="absolute top-2 right-2 w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-sm" aria-label="Fechar introdução">✕</button>
+        <p class="text-[11px] font-bold tracking-widest uppercase text-green-100">Protótipo · Agronegócio em Angola</p>
+        <h1 class="text-xl sm:text-2xl font-extrabold leading-tight mt-1 pr-8">Do campo ao mercado, <span class="text-orange-300">sem perder a colheita</span>.</h1>
+        <p class="text-sm text-green-50/90 mt-2 max-w-xl">O KambaCampo liga agricultores, compradores e transportadores numa só plataforma, pensada para telemóveis simples e pouca internet — com publicação por voz e USSD <strong>*456#</strong>.</p>
+        <div class="flex flex-wrap gap-2 mt-4 relative">
+          <button id="heroTour" type="button" class="btn bg-white text-kc-green hover:bg-green-50"><span id="ico-play"></span> Iniciar demonstração guiada</button>
+          <button id="heroUssd" type="button" class="btn border border-white/60 text-white hover:bg-white/10">Simular USSD (*456#)</button>
+        </div>
+        <div class="hidden sm:grid grid-cols-3 gap-2 mt-4 relative">
+          <div class="bg-white/10 rounded-lg p-3"><p class="font-bold text-sm">Agricultores</p><p class="text-xs text-green-50/90 mt-0.5">Publicam colheitas, juntam cargas e vendem sem depender de um só comprador.</p></div>
+          <div class="bg-white/10 rounded-lg p-3"><p class="font-bold text-sm">Compradores</p><p class="text-xs text-green-50/90 mt-0.5">Encontram produto local, negociam e pagam com segurança simulada.</p></div>
+          <div class="bg-white/10 rounded-lg p-3"><p class="font-bold text-sm">Transportadores</p><p class="text-xs text-green-50/90 mt-0.5">Preenchem a capacidade livre dos veículos com cargas reais.</p></div>
+        </div>
+        <p id="heroStats" class="hidden sm:flex flex-wrap gap-x-5 gap-y-1 mt-3 text-xs text-green-100 relative"></p>
+      </div>
+
+      <!-- Publicação rápida -->
+      <div class="card p-3" id="composer">
+        <button id="composerOpen" type="button" class="w-full flex items-center gap-3 text-left">
+          <span id="composerAvatar"></span>
+          <span class="flex-1 border border-kc-line rounded-full px-4 py-2.5 text-sm text-kc-mute hover:bg-kc-bg">Quer vender ou comprar algo? Publique um anúncio…</span>
+        </button>
+        <button type="button" id="voiceQuick" class="btn btn-g mt-2 w-full !justify-start"><span id="ico-mic2"></span> Publicar por voz</button>
+
+        <form id="composerForm" class="hidden space-y-3" novalidate>
+          <div class="flex items-center justify-between gap-2">
+            <div class="seg" id="typeSeg" role="group" aria-label="Tipo de anúncio">
+              <button type="button" data-type="VENDO" class="on">VENDO</button>
+              <button type="button" data-type="COMPRO">COMPRO</button>
+            </div>
+            <button type="button" id="composerClose" class="btn btn-g !px-3" aria-label="Fechar">✕</button>
+          </div>
+          <p class="text-xs text-kc-mute" id="postingAs"></p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="lbl" for="f-cat">Categoria</label>
+              <select id="f-cat" class="inp"></select>
+            </div>
+            <div>
+              <label class="lbl" for="f-product" id="l-product">Produto</label>
+              <input id="f-product" class="inp" maxlength="60" placeholder="Ex.: Milho">
+              <p class="err" id="err-product"></p>
+            </div>
+          </div>
+
+          <div>
+            <label class="lbl" for="f-desc">Descrição</label>
+            <textarea id="f-desc" rows="2" maxlength="300" class="inp" placeholder="Estado do produto, época da colheita, condições de levantamento…"></textarea>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div>
+              <label class="lbl" for="f-qty">Quantidade</label>
+              <input id="f-qty" type="number" inputmode="decimal" min="0" step="any" class="inp" placeholder="0">
+              <p class="err" id="err-qty"></p>
+            </div>
+            <div>
+              <label class="lbl" for="f-unit">Unidade</label>
+              <select id="f-unit" class="inp"></select>
+            </div>
+            <div>
+              <label class="lbl" for="f-pmode">Preço</label>
+              <select id="f-pmode" class="inp">
+                <option value="unit">Por unidade</option>
+                <option value="total">Preço total</option>
+                <option value="negotiable">Negociável</option>
+              </select>
+            </div>
+            <div id="priceWrap">
+              <label class="lbl" for="f-price" id="l-price">Valor (Kz)</label>
+              <input id="f-price" type="number" inputmode="decimal" min="0" step="any" class="inp" placeholder="0">
+              <p class="err" id="err-price"></p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="lbl" for="f-prov">Província</label>
+              <select id="f-prov" class="inp"></select>
+              <p class="err" id="err-prov"></p>
+            </div>
+            <div>
+              <label class="lbl" for="f-mun">Município / localidade</label>
+              <input id="f-mun" class="inp" list="munList" maxlength="40" placeholder="Ex.: Bailundo">
+              <datalist id="munList"></datalist>
+              <p class="err" id="err-mun"></p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <label class="flex items-center gap-2 text-sm" id="negoWrap"><input type="checkbox" id="f-nego" class="w-4 h-4 accent-green-700"> Aberto a negociação</label>
+            <label class="btn btn-g !min-h-[36px] cursor-pointer"><span id="ico-img"></span> Adicionar foto<input type="file" id="f-img" accept="image/*" class="hidden"></label>
+            <span class="text-xs text-kc-mute">Sem foto, usamos uma imagem ilustrativa.</span>
+            <button type="button" id="voiceBtn" class="btn btn-t !min-h-[36px]"><span id="ico-mic"></span> Publicar por voz</button>
+            <div id="voiceBox" class="hidden w-full rounded-lg bg-kc-bg p-3" aria-live="polite"></div>
+          </div>
+          <div id="imgPrev" class="hidden relative w-32">
+            <img alt="Pré-visualização" class="rounded-lg border border-kc-line w-32 h-24 object-cover">
+            <button type="button" id="imgRm" class="absolute -top-2 -right-2 bg-white border border-kc-line rounded-full w-6 h-6 text-xs shadow" aria-label="Remover foto">✕</button>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" class="btn btn-g" id="composerCancel">Cancelar</button>
+            <button type="submit" class="btn btn-p">Publicar</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Filtros -->
+      <div class="card p-3 space-y-3" id="filters">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="seg" id="intentSeg" role="group" aria-label="Intenção">
+            <button type="button" data-intent="all" class="on">Todos</button>
+            <button type="button" data-intent="VENDO">Vendo</button>
+            <button type="button" data-intent="COMPRO">Compro</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <select id="flt-cat" class="inp !py-2 !text-sm" aria-label="Categoria"></select>
+          <select id="flt-prov" class="inp !py-2 !text-sm" aria-label="Província"></select>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs" id="fltInfo"></div>
+      </div>
+
+      <!-- Feed -->
+      <div id="feed" class="space-y-3" aria-live="polite"></div>
+      <div id="ordersView" class="space-y-3"></div>
+      <div id="transportView" class="space-y-3"></div>
+    </section>
+
+    <!-- ================= COLUNA DIREITA ================= -->
+    <aside class="col-right space-y-3" id="colRight">
+      <div class="card p-3">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="w-2 h-2 rounded-full bg-kc-green2 live-dot"></span>
+          <h2 class="font-bold text-sm">Actividade ao Vivo em Angola</h2>
+        </div>
+        <ul id="activity" class="space-y-2 text-sm"></ul>
+        <p class="text-[11px] text-kc-mute mt-2">Eventos simulados para demonstração.</p>
+      </div>
+      <div class="card p-3" id="cargoWidget"></div>
+      <div class="card p-3" id="summaryWidget"></div>
+      <div class="card p-3" id="priceWidget"></div>
+      <div class="card p-3 text-xs text-kc-mute space-y-2">
+        <p><strong class="text-kc-ink">Protótipo KambaCampo — Fases 1 a 3.</strong> Todos os dados são simulados e guardados apenas neste navegador.</p>
+        <div class="flex flex-wrap gap-2">
+          <button id="tourBtn2" type="button" class="btn btn-o !min-h-[34px] !text-xs">Demonstração guiada</button>
+          <button id="showHero" type="button" class="btn btn-g !min-h-[34px] !text-xs">Rever introdução</button>
+          <button id="resetDemo" class="btn btn-g !min-h-[34px] !text-xs">Repor dados de demonstração</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<!-- ================= MENU INFERIOR (smartphone/tablet) ================= -->
+<nav class="bnav lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-kc-line flex" aria-label="Navegação">
+  <button data-view="feed" class="on"><span data-ico="home"></span>Início</button>
+  <button data-view="activity"><span data-ico="activity"></span>Actividade</button>
+  <button data-view="publish"><span data-ico="plus"></span>Publicar</button>
+  <button data-view="orders"><span data-ico="orders"></span>Pedidos</button>
+  <button data-view="transport"><span data-ico="truck"></span>Transporte</button>
+  <button data-view="profile"><span data-ico="user"></span>Perfil</button>
+  <!-- FASE 3: "Transporte" -->
+</nav>
+
+<!-- ================= MODAL GENÉRICO ================= -->
+<div id="modal" class="hidden fixed inset-0 z-50 items-end sm:items-center justify-center bg-black/40 sm:p-4">
+  <div class="bg-white w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl max-h-[90vh] overflow-y-auto shadow-xl" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="flex items-center justify-between px-4 py-3 border-b border-kc-line sticky top-0 bg-white">
+      <h3 id="modalTitle" class="font-bold"></h3>
+      <button data-close class="btn btn-g !px-3 !min-h-[34px]" aria-label="Fechar">✕</button>
+    </div>
+    <div id="modalBody" class="p-4"></div>
+  </div>
+</div>
+
+<!-- ================= DEMONSTRAÇÃO GUIADA ================= -->
+<div id="tour" hidden>
+  <div id="tourHi"></div>
+  <div id="tourCard" role="dialog" aria-modal="true" aria-labelledby="tourT">
+    <p id="tourStep"></p>
+    <h3 id="tourT"></h3>
+    <p id="tourX"></p>
+    <div id="tourDots" aria-hidden="true"></div>
+    <div id="tourBtns">
+      <button type="button" id="tourSkip" class="btn btn-g !min-h-[36px]">Sair</button>
+      <span class="sp"></span>
+      <button type="button" id="tourPrev" class="btn btn-o !min-h-[36px]">Anterior</button>
+      <button type="button" id="tourNext" class="btn btn-p !min-h-[36px]">Seguinte</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= SIMULADOR USSD *456# ================= -->
+<div id="ussd" class="ussd-ov" hidden>
+  <div class="ussd-phone" role="dialog" aria-modal="true" aria-label="Simulador USSD KambaCampo">
+    <button class="ussd-x" id="ussdX" type="button" aria-label="Fechar simulador">✕</button>
+    <div class="ussd-top"><span class="ussd-spk"></span><span class="ussd-brand">KAMBA</span></div>
+    <div class="ussd-screen" id="ussdScreen" aria-live="polite"></div>
+    <input id="ussdIn" class="ussd-in" autocomplete="off" maxlength="40" inputmode="none" aria-label="Resposta USSD" placeholder="">
+    <div class="ussd-row"><button id="ussdBack" type="button">Voltar</button><button id="ussdCancel" type="button" class="no">Cancelar</button></div>
+    <div class="ussd-keys" id="ussdKeys">
+      <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+      <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+      <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+      <button type="button" data-k="*">*</button><button type="button" data-k="0">0</button><button type="button" data-k="#">#</button>
+    </div>
+    <div class="ussd-row"><button id="ussdDel" type="button" aria-label="Apagar">⌫</button><button id="ussdGo" type="button" class="go">Enviar</button></div>
+    <p class="ussd-note">Simulação visual. Funciona sem internet e não liga a operadoras reais. Também aceita o teclado do computador.</p>
+  </div>
+</div>
+
+<!-- ================= TOASTS ================= -->
+<div id="toasts" class="fixed z-[60] inset-x-0 bottom-20 lg:bottom-6 flex flex-col items-center gap-2 pointer-events-none px-3"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   KambaCampo — Protótipo (FASE 1)
+   Estrutura:  utilitários · dados · estado · render · eventos · init
+   Fase 2 → compra/pagamento, permuta, juntar à carga, pedidos
+   Fase 3 → voz simulada, USSD, área de transporte
+   ===================================================================== */
+
+/* ---------- Utilitários ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const fmtNum=n=>Math.round(n*100)/100===Math.round(n)?String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.'):String(Math.round(n*100)/100).replace('.',',');
+const kz=n=>fmtNum(n)+' Kz';
+const debounce=(fn,ms)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}};
+const hhmm=d=>d.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'});
+function ago(ts){
+  const m=Math.max(0,Math.floor((Date.now()-ts)/60000));
+  if(m<1)return 'agora mesmo'; if(m<60)return `há ${m} min`;
+  const h=Math.floor(m/60); if(h<24)return `há ${h} h`;
+  const d=Math.floor(h/24); return d===1?'ontem':`há ${d} dias`;
+}
+
+/* ---------- Ícones SVG inline ---------- */
+const ICO={
+  search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  home:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  activity:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+  user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  pin:'<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
+  check:'<path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/>',
+  truck:'<path d="M1 3h15v13H1zM16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>',
+  image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>',
+  trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',
+  sprout:'<path d="M12 21v-9"/><path d="M12 12c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M12 15c0-3-2-5-6-5 0 3 2 5 6 5z"/>',
+  list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  play:'<polygon points="6 4 20 12 6 20 6 4"/>',
+  mic:'<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/>',
+  phone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+  orders:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h6"/>',
+  tag:'<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/>'
+};
+const ico=(n,s=18)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[n]||''}</svg>`;
+
+/* ---------- Constantes ---------- */
+const CATS=['Colheitas & Frescos','Sementes & Adubos','Transporte & Cargas','Equipamentos Agrícolas','Outros Produtos Agrícolas'];
+const FILTER_CATS=CATS.slice(0,4);
+const UNITS=['Kg','Toneladas','Sacos','Caixas','Litros','Unidades'];
+const UNIT_SING={Kg:'kg',Toneladas:'tonelada',Sacos:'saco',Caixas:'caixa',Litros:'litro',Unidades:'unidade'};
+const PROVS=['Huambo','Huíla','Malanje','Cuanza Sul','Luanda','Benguela','Bié','Uíge'];
+const MUNS={'Bailundo':'Huambo','Lubango':'Huíla','Cacuso':'Malanje','Waku Kungo':'Cuanza Sul','Viana':'Luanda','Huambo':'Huambo','Benguela':'Benguela','Calandula':'Malanje','Uíge':'Uíge','Cuito':'Bié'};
+const CAT_STYLE={
+  'Colheitas & Frescos':'bg-green-50 text-green-800',
+  'Sementes & Adubos':'bg-amber-50 text-amber-800',
+  'Transporte & Cargas':'bg-sky-50 text-sky-800',
+  'Equipamentos Agrícolas':'bg-slate-100 text-slate-700',
+  'Outros Produtos Agrícolas':'bg-purple-50 text-purple-800'
+};
+const AV_COLORS=['#1B5E20','#E65100','#0369A1','#7C3AED','#B45309','#0F766E','#BE185D'];
+
+/* ---------- Perfis de demonstração ---------- */
+const PROFILES={
+  farmer:{key:'farmer',id:'manuel',name:'Manuel António',role:'Agricultor',loc:'Bailundo, Huambo',badge:'Validado por Agente Local',
+    bio:'Produtor de milho e feijão no planalto central. Valida a produção com o agente local da zona.',
+    defType:'VENDO',defCat:'Colheitas & Frescos',defProv:'Huambo',defMun:'Bailundo'},
+  buyer:{key:'buyer',id:'ana',name:'Ana Comercial',role:'Comprador Urbano',loc:'Viana, Luanda',badge:'Comprador Verificado',
+    bio:'Comerciante grossista em Viana. Procura fornecedores regulares de produtos frescos.',
+    defType:'COMPRO',defCat:'Colheitas & Frescos',defProv:'Luanda',defMun:'Viana'},
+  carrier:{key:'carrier',id:'carlos',name:'Carlos Transportes',role:'Transportador',loc:'Huambo, Huambo',badge:'Transportador Verificado',
+    bio:'Transporte de cargas agrícolas entre o Planalto Central e Luanda.',
+    vehicle:'Canter 2T',capTotal:2000,
+    defType:'VENDO',defCat:'Transporte & Cargas',defProv:'Huambo',defMun:'Huambo'}
+};
+/* Estatísticas base (simuladas) — somam-se aos valores reais da sessão */
+const BASE_STATS={
+  farmer:{balance:125000,credit:80000,sales:14},
+  buyer:{balance:450000,purchases:9,pending:2,favs:5},
+  carrier:{trips:37,capAvail:1200}
+};
+
+/* ---------- Dados iniciais (simulados) ---------- */
+function seedPosts(){
+  const now=Date.now(),M=60000;
+  return [
+   {id:'s1',authorId:'manuel',author:'Manuel António',badge:'Validado por Agente Local',type:'VENDO',cat:'Colheitas & Frescos',product:'Milho',
+    desc:'Milho seco, colheita recente, disponível para levantamento no Bailundo.',qty:120,unit:'Sacos',priceMode:'unit',price:12000,negotiable:false,prov:'Huambo',mun:'Bailundo',img:null,ts:now-35*M,
+    cargo:{have:3500,need:5000,dest:'Luanda'}},
+   {id:'s2',authorId:'maria',author:'Maria Domingos',badge:'Validado por Agente Local',type:'VENDO',cat:'Colheitas & Frescos',product:'Batata rena',
+    desc:'Batata seleccionada, disponível para comerciantes e restaurantes.',qty:80,unit:'Sacos',priceMode:'unit',price:18000,negotiable:false,prov:'Huíla',mun:'Lubango',img:null,ts:now-130*M,cargo:null},
+   {id:'s3',authorId:'kifica',author:'Restaurante Kifica',badge:'Comprador Verificado',type:'COMPRO',cat:'Colheitas & Frescos',product:'Tomate',
+    desc:'Procuramos fornecedores regulares de tomate fresco para abastecimento semanal.',qty:300,unit:'Kg',priceMode:'negotiable',price:0,negotiable:true,prov:'Luanda',mun:'Viana',img:null,ts:now-190*M,cargo:null},
+   {id:'s4',authorId:'joao',author:'João Pedro',badge:'Validado por Agente Local',type:'VENDO',cat:'Colheitas & Frescos',product:'Feijão',
+    desc:'Feijão seco, produção local.',qty:40,unit:'Sacos',priceMode:'unit',price:25000,negotiable:false,prov:'Malanje',mun:'Cacuso',img:null,ts:now-300*M,cargo:null},
+   {id:'s5',authorId:'coop',author:'Cooperativa Agrícola',badge:'Validado por Agente Local',type:'VENDO',cat:'Colheitas & Frescos',product:'Mandioca',
+    desc:'Produção de cooperativa, possibilidade de fornecimento em grandes quantidades.',qty:2,unit:'Toneladas',priceMode:'negotiable',price:0,negotiable:true,prov:'Cuanza Sul',mun:'Waku Kungo',img:null,ts:now-480*M,cargo:{have:1400,need:4000,dest:'Luanda'}},
+   {id:'s6',authorId:'agrof',author:'AgroFornecedor',badge:'Fornecedor Verificado',type:'VENDO',cat:'Sementes & Adubos',product:'Fertilizante NPK',
+    desc:'Insumos disponíveis para agricultores da região.',qty:25,unit:'Sacos',priceMode:'unit',price:35000,negotiable:false,prov:'Huambo',mun:'Huambo',img:null,ts:now-1500*M,cargo:null}
+  ];
+}
+
+/* ---------- Persistência ---------- */
+const KEY='kambacampo.v2.';
+const store={
+  get(k,d){try{const v=localStorage.getItem(KEY+k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(KEY+k,JSON.stringify(v));return true}catch(e){return false}},
+  clear(){try{Object.keys(localStorage).filter(k=>k.startsWith(KEY)).forEach(k=>localStorage.removeItem(k))}catch(e){}}
+};
+
+/* ---------- Estado ---------- */
+const state={
+  profile:store.get('profile','farmer'),
+  posts:store.get('posts',null)||seedPosts(),
+  filters:{intent:'all',cat:'all',prov:'all',mine:false,cargo:false},
+  q:'',
+  type:'VENDO',
+  img:null
+};
+if(!PROFILES[state.profile])state.profile='farmer';
+const cur=()=>PROFILES[state.profile];
+const savePosts=()=>{if(!store.set('posts',state.posts))toast('Memória do navegador cheia — o anúncio não ficou guardado.','err')};
+const saveProfile=()=>store.set('profile',state.profile);
+function syncProfileSelector(){
+  const locked=state.profile==='buyer'&&store.get('authSession',false);
+  $('#profileSel').disabled=locked;
+  $('#profileSel').title=locked?'O perfil de comprador fica fixo durante esta sessão.':'Perfil de demonstração';
+}
+let authMode='login';
+function setAuthMode(mode){
+  authMode=mode;
+  const registering=mode==='register';
+  $('#authNameWrap').classList.toggle('hidden',!registering);
+  $('#authName').required=registering;
+  $('#authPassword').autocomplete=registering?'new-password':'current-password';
+  $('#authTitle').textContent=registering?'Criar acesso de demonstração':'Entre na demonstração';
+  $('#authSubtitle').textContent=registering?'Escolha o seu perfil para começar.':'Aceda ao mercado agrícola digital.';
+  $('#authSubmit').textContent=registering?'Criar acesso e continuar':'Continuar na demonstração';
+  $('#authLoginTab').classList.toggle('on',!registering);
+  $('#authRegisterTab').classList.toggle('on',registering);
+  $('#authLoginTab').setAttribute('aria-selected',String(!registering));
+  $('#authRegisterTab').setAttribute('aria-selected',String(registering));
+  $('#authError').textContent='';
+}
+function submitAuth(e){
+  e.preventDefault();
+  const phone=$('#authPhone').value.trim(),password=$('#authPassword').value;
+  const digits=phone.replace(/\D/g,'');
+  if(digits.length<8){$('#authError').textContent='Indique um número de telefone válido.';return}
+  if(password.length<6){$('#authError').textContent='A palavra-passe deve ter pelo menos 6 caracteres.';return}
+  if(authMode==='register'&&$('#authName').value.trim().length<2){$('#authError').textContent='Indique o seu nome completo.';return}
+  state.profile=$('#authRole').value;
+  saveProfile();
+  store.set('authSession',true);
+  $('#profileSel').value=state.profile;
+  syncProfileSelector();
+  $('#authGate').hidden=true;
+  $('#authPassword').value='';
+  state.filters.mine=false;
+  renderProfile();applyProfileDefaults();syncFilterUI();renderFeed();
+  toast(`Demonstração iniciada: ${cur().role}`,'info');
+}
+
+/* ---------- Toasts e modal ---------- */
+function toast(msg,kind='ok'){
+  const t=document.createElement('div');
+  t.className='fade-in pointer-events-auto max-w-sm w-full text-sm font-medium px-4 py-3 rounded-xl shadow-lg text-white '+(kind==='err'?'bg-red-600':kind==='info'?'bg-slate-700':'bg-kc-green');
+  t.textContent=msg;$('#toasts').appendChild(t);
+  setTimeout(()=>t.remove(),3200);
+}
+const Modal={
+  open(title,html){
+    $('#modalTitle').textContent=title;$('#modalBody').innerHTML=html;
+    const m=$('#modal');m.classList.remove('hidden');m.classList.add('flex');document.body.style.overflow='hidden';
+  },
+  close(){const m=$('#modal');m.classList.add('hidden');m.classList.remove('flex');document.body.style.overflow=''}
+};
+
+/* ---------- Componentes visuais ---------- */
+/* ---------- Avatares ilustrados (fictícios, SVG inline, sem pedidos de rede) ---------- */
+const AV_CFG={
+  'Manuel António':{bg:'#C8E6C9',skin:'#7B4A26',shirt:'#1B5E20',hair:'short',hc:'#1B1B1B'},
+  'Ana Comercial':{bg:'#FFE0B2',skin:'#8D5524',shirt:'#E65100',hair:'afro',hc:'#1B1B1B'},
+  'Carlos Transportes':{bg:'#BBDEFB',skin:'#6B3E1F',shirt:'#1565C0',hair:'cap',hc:'#0D47A1'},
+  'Maria Domingos':{bg:'#F8BBD0',skin:'#9A6335',shirt:'#AD1457',hair:'scarf',hc:'#F9A825'},
+  'João Pedro':{bg:'#FFF9C4',skin:'#7B4A26',shirt:'#6D4C41',hair:'hat',hc:'#A1887F'},
+  'Restaurante Kifica':{bg:'#E65100',icon:'utensils'},
+  'Cooperativa Agrícola':{bg:'#2E7D32',icon:'sprout'},
+  'AgroFornecedor':{bg:'#0369A1',icon:'bag'}
+};
+const AV_SKINS=['#6B3E1F','#7B4A26','#8D5524','#9A6335','#B07A4A'];
+const AV_BGS=['#C8E6C9','#FFE0B2','#BBDEFB','#F8BBD0','#FFF9C4','#D1C4E9'];
+const AV_SHIRTS=['#1B5E20','#E65100','#1565C0','#AD1457','#6D4C41','#00695C'];
+const AV_HAIRS=['short','afro','cap','scarf','hat','bun'];
+const _avCache={};
+function avatarSVG(name){
+  if(_avCache[name])return _avCache[name];
+  let h=0;for(const ch of name)h=(h*31+ch.charCodeAt(0))>>>0;
+  const c=AV_CFG[name]||{bg:AV_BGS[h%6],skin:AV_SKINS[h%5],shirt:AV_SHIRTS[(h>>3)%6],hair:AV_HAIRS[(h>>5)%6],hc:'#1B1B1B'};
+  let g=`<circle cx="32" cy="32" r="32" fill="${c.bg}"/>`;
+  if(c.icon){
+    const paths={utensils:'<path d="M7 3v8M11 3v8M7 7h4M9 11v10M17 3c-2 2-3 5-3 8h3v10"/>',sprout:ICO.sprout,bag:'<path d="M6 8h12l1 13H5z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>'};
+    g+=`<g transform="translate(16 16) scale(1.33)" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${paths[c.icon]}</g>`;
+  }else{
+    const short=`<path d="M20.5 24a11.5 11.5 0 0 1 23 0c-3-4.5-8-6-11.5-6s-8.5 1.5-11.5 6z" fill="${c.hc}"/>`;
+    const back=c.hair==='afro'?`<circle cx="32" cy="21" r="15" fill="${c.hc}"/>`:c.hair==='bun'?`<circle cx="32" cy="10" r="5.5" fill="${c.hc}"/>`:'';
+    const top={
+      short:short,bun:short,
+      afro:`<path d="M21 25a11 11 0 0 1 22 0c-3-3-7-4-11-4s-8 1-11 4z" fill="${c.hc}"/>`,
+      cap:`<path d="M20 24a12 12 0 0 1 24 0z" fill="${c.hc}"/><rect x="30" y="22.5" width="18" height="3" rx="1.5" fill="${c.hc}"/>`,
+      scarf:`<path d="M19 29c-1-11 5-17 13-17s14 6 13 17c-3-6-8-9-13-9s-10 3-13 9z" fill="${c.hc}"/>`,
+      hat:`<ellipse cx="32" cy="22.5" rx="17" ry="3.5" fill="${c.hc}"/><path d="M22 22a10 9 0 0 1 20 0z" fill="${c.hc}"/>`
+    }[c.hair];
+    g+=back+
+      `<path d="M8 64c0-12 10-18 24-18s24 6 24 18z" fill="${c.shirt}"/>`+
+      `<rect x="28" y="34" width="8" height="12" fill="${c.skin}"/>`+
+      `<circle cx="32" cy="27" r="11" fill="${c.skin}"/>`+
+      `<circle cx="28" cy="27" r="1.3" fill="#1B1B1B"/><circle cx="36" cy="27" r="1.3" fill="#1B1B1B"/>`+
+      `<path d="M28.5 31.5q3.5 3 7 0" stroke="#1B1B1B" stroke-width="1.2" fill="none" stroke-linecap="round"/>`+top;
+  }
+  return _avCache[name]=g;
+}
+function avatar(name,size=40){
+  return `<span class="inline-block rounded-full overflow-hidden shrink-0 align-middle" style="width:${size}px;height:${size}px" role="img" aria-label="Avatar ilustrado de ${esc(name)}"><svg viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true">${avatarSVG(name)}</svg></span>`;
+}
+
+/* ---------- Imagens de produto ilustradas (fictícias, SVG inline) ---------- */
+const _artCache={};
+const ART={
+  milho:()=>['#FFF8E1','#D7CCC8',[[110,-12],[200,0],[290,12]].map(([x,r])=>{
+    let k='';for(let j=-36;j<=40;j+=12)for(let i=-9;i<=9;i+=9)k+=`<circle cx="${i}" cy="${j}" r="3.4" fill="#F9A825"/>`;
+    return `<g transform="translate(${x} 118) rotate(${r})"><path d="M0 55C-34 40-38-10-22-45C-18-10-8 20 0 55z" fill="#43A047"/><path d="M0 55C34 40 38-10 22-45C18-10 8 20 0 55z" fill="#388E3C"/><path d="M0-50C-24-38-24 38 0 52C24 38 24-38 0-50z" fill="#FDD835"/>${k}</g>`}).join('')],
+  batata:()=>['#FFF3E0','#D7CCC8',[[205,100,1],[130,132,1],[175,142,1.1],[245,130,1.05],[300,144,.95]].map(([x,y,s])=>
+    `<g transform="translate(${x} ${y}) scale(${s})"><ellipse rx="40" ry="28" fill="#C8A165" transform="rotate(-8)"/><g fill="#8D6E4B"><circle cx="-14" cy="-6" r="2.4"/><circle cx="8" cy="-10" r="2.4"/><circle cx="16" cy="6" r="2.4"/><circle cx="-4" cy="8" r="2.4"/><circle cx="-24" cy="8" r="2.4"/></g></g>`).join('')],
+  tomate:()=>['#FFEBEE','#D7CCC8',[[165,84,30],[235,86,30],[130,122,34],[200,128,38],[270,120,34]].map(([x,y,r])=>
+    `<circle cx="${x}" cy="${y}" r="${r}" fill="#E53935"/><circle cx="${x-r*.38}" cy="${y-r*.38}" r="${r*.2}" fill="#fff" opacity=".3"/><g fill="#43A047"><ellipse cx="${x-7}" cy="${y-r+2}" rx="12" ry="4" transform="rotate(-20 ${x-7} ${y-r+2})"/><ellipse cx="${x+7}" cy="${y-r+2}" rx="12" ry="4" transform="rotate(20 ${x+7} ${y-r+2})"/></g><rect x="${x-1.5}" y="${y-r-6}" width="3" height="8" fill="#2E7D32"/>`).join('')],
+  feijao:()=>['#FBE9E7','#BCAAA4',(()=>{
+    let s='<path d="M120 72C170 40 250 40 290 68C250 58 170 60 120 72z" fill="#66BB6A"/>';
+    for(let row=0;row<3;row++)for(let i=0;i<7-row;i++){
+      const cx=140+i*20+row*10+((i*7+row*3)%5),cy=148-row*18,rot=(i*37+row*53)%180;
+      s+=`<ellipse cx="${cx}" cy="${cy}" rx="11" ry="7" fill="#B71C1C" transform="rotate(${rot} ${cx} ${cy})"/><ellipse cx="${cx-2}" cy="${cy-2}" rx="4" ry="1.8" fill="#fff" opacity=".3" transform="rotate(${rot} ${cx} ${cy})"/>`;
+    }
+    return s})()],
+  mandioca:()=>['#F1F8E9','#D7CCC8',[[190,92,-8],[205,122,3],[180,148,-3]].map(([x,y,r])=>
+    `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M-80 0C-40-16 40-14 82-4C92 0 92 8 82 10C40 16-40 16-80 4z" fill="#8D6E63"/><ellipse cx="84" cy="3" rx="5" ry="7" fill="#FFF8E1"/><path d="M-60-3l12 5M-20-6l10 8M30-5l11 7" stroke="#6D4C41" stroke-width="2"/></g>`).join('')],
+  cebola:()=>['#F3E5F5','#D7CCC8',[[172,86,28],[240,88,28],[140,122,32],[205,128,36],[270,120,32]].map(([x,y,r])=>
+    `<circle cx="${x}" cy="${y}" r="${r}" fill="#AB47BC"/><ellipse cx="${x-r*.3}" cy="${y-r*.25}" rx="${r*.18}" ry="${r*.45}" fill="#fff" opacity=".25"/><path d="M${x-4} ${y-r+3}Q${x} ${y-r-16} ${x+4} ${y-r+3}z" fill="#8E24AA"/><path d="M${x-6} ${y+r-2}l3 7M${x} ${y+r}v8M${x+6} ${y+r-2}l-3 7" stroke="#6A1B9A" stroke-width="1.5"/>`).join('')],
+  npk:()=>['#E3F2FD','#CFD8DC',[[140,118,.95,-6],[260,120,.95,6],[200,110,1.1,0]].map(([x,y,s,r])=>
+    `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><rect x="-36" y="-56" width="72" height="112" rx="6" fill="#fff" stroke="#B0BEC5" stroke-width="2"/><path d="M-36-56h72v10h-72z" fill="#CFD8DC"/><rect x="-36" y="-14" width="72" height="34" fill="#2E7D32"/><text x="0" y="10" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="22" fill="#fff">NPK</text></g>`).join('')],
+  cesto:()=>['#E8F5E9','#D7CCC8',
+    [[140,98,18,'#E53935'],[175,90,20,'#FB8C00'],[215,92,20,'#7CB342'],[250,98,18,'#FDD835']].map(([x,y,r,f])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`).join('')+
+    '<rect x="110" y="104" width="180" height="56" rx="6" fill="#A1672F"/><path d="M110 122h180M110 142h180" stroke="#7B4A1E" stroke-width="3"/>'],
+  camiao:()=>['#E3F2FD','#B0BEC5',
+    '<rect x="70" y="80" width="170" height="70" rx="4" fill="#1B5E20"/><path d="M240 100h40l28 26v24h-68z" fill="#E65100"/><path d="M252 108h22l16 18h-38z" fill="#BBDEFB"/>'+
+    [110,200,280].map(x=>`<circle cx="${x}" cy="154" r="16" fill="#263238"/><circle cx="${x}" cy="154" r="6" fill="#B0BEC5"/>`).join('')],
+  enxada:()=>['#FFF3E0','#D7CCC8',
+    '<rect x="150" y="76" width="120" height="46" rx="6" fill="#2E7D32"/><rect x="205" y="48" width="46" height="32" rx="4" fill="#1B5E20"/><circle cx="160" cy="128" r="40" fill="#37474F"/><circle cx="160" cy="128" r="20" fill="#FDD835"/><circle cx="160" cy="128" r="5" fill="#37474F"/><circle cx="268" cy="140" r="26" fill="#37474F"/><circle cx="268" cy="140" r="12" fill="#FDD835"/>'],
+  saco:()=>['#FFFDE7','#D7CCC8',
+    '<path d="M150 70q50-20 100 0l14 80H136z" fill="#D7B98E"/><path d="M150 70q50-12 100 0" stroke="#A1887F" stroke-width="4" fill="none"/><rect x="176" y="100" width="48" height="30" rx="4" fill="#2E7D32"/>']
+};
+function artKey(product,cat){
+  const n=norm(product);
+  if(/milho/.test(n))return 'milho';
+  if(/batata/.test(n))return 'batata';
+  if(/tomate/.test(n))return 'tomate';
+  if(/feij/.test(n))return 'feijao';
+  if(/mandioca/.test(n))return 'mandioca';
+  if(/cebola/.test(n))return 'cebola';
+  if(/npk|fertiliz|adubo|ureia/.test(n))return 'npk';
+  return {'Colheitas & Frescos':'cesto','Sementes & Adubos':'npk','Transporte & Cargas':'camiao','Equipamentos Agrícolas':'enxada'}[cat]||'saco';
+}
+function artSVG(product,cat){
+  const k=artKey(product,cat);
+  if(!_artCache[k]){const [bg,gr,body]=ART[k]();_artCache[k]=`<rect width="400" height="200" fill="${bg}"/><rect y="150" width="400" height="50" fill="${gr}"/>${body}`}
+  return `<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" class="w-full h-40 sm:h-48 block" role="img" aria-label="Imagem ilustrativa de ${esc(product)}">${_artCache[k]}</svg>`;
+}
+const badge=t=>t?`<span class="chip bg-kc-soft text-kc-green">${ico('check',12)}${esc(t)}</span>`:'';
+
+/* ---------- Perfil (coluna esquerda) ---------- */
+function myPosts(){return state.posts.filter(p=>p.authorId===cur().id)}
+function renderProfile(){
+  const p=cur(),mine=myPosts(),open=mine.filter(x=>x.type==='VENDO'&&x.qty>0).length;
+  let stats=[],shortcuts=[];
+  if(p.key==='farmer'){
+    const b=BASE_STATS.farmer;
+    stats=[['Saldo disponível',kz(state.wallet.farmer)],['Crédito de Insumos',kz(b.credit)],['Publicações',mine.length],['Vendas realizadas',b.sales+doneBy('seller',p.id)],['Produtos disponíveis',open]];
+    shortcuts=[['plus','Publicar colheita','publish'],['list','Os meus anúncios','mine'],['tag','Procurar compradores','compro'],['orders','Os meus pedidos','orders'],['truck','Cargas e transporte','transport']];
+  }else if(p.key==='buyer'){
+    const b=BASE_STATS.buyer;
+    stats=[['Saldo disponível',kz(state.wallet.buyer)],['Compras realizadas',b.purchases+doneBy('buyer',p.id)],['Pedidos pendentes',openFor(p.id)],['Produtos favoritos',b.favs]];
+    shortcuts=[['search','Procurar produtos','vendo'],['plus','Publicar pedido de compra','publish'],['orders','Os meus pedidos','orders'],['list','Os meus anúncios','mine']];
+  }else{
+    const b=BASE_STATS.carrier;
+    const routes=openLoadsCount();
+    stats=[['Veículo',p.vehicle],['Capacidade total',fmtNum(p.capTotal)+' kg'],['Capacidade disponível',fmtNum(state.cap.avail)+' kg'],['Viagens realizadas',b.trips+tripsDone(p.id)],['Rotas disponíveis',routes]];
+    shortcuts=[['truck','Cargas e transporte','transport'],['plus','Publicar rota / capacidade','publish'],['orders','Entregas e cargas','orders'],['list','Os meus anúncios','mine']];
+  }
+  $('#colLeft').innerHTML=`
+  <div class="card overflow-hidden">
+    <div class="h-14 bg-gradient-to-r from-kc-green to-kc-green2"></div>
+    <div class="px-4 pb-4 -mt-7">
+      <div class="ring-4 ring-white rounded-full inline-block">${avatar(p.name,56)}</div>
+      <h2 class="font-bold text-base mt-1">${esc(p.name)}</h2>
+      <p class="text-xs text-kc-mute">${esc(p.role)}</p>
+      <p class="text-xs text-kc-mute flex items-center gap-1 mt-1">${ico('pin',13)}${esc(p.loc)}</p>
+      <div class="mt-2 flex items-center gap-x-2 gap-y-1 flex-wrap">${badge(p.badge)}${ratingTxt(p.id)}</div>
+      <dl class="mt-3 divide-y divide-kc-line text-sm">
+        ${stats.map(([k,v])=>`<div class="flex justify-between py-1.5 gap-2"><dt class="text-kc-mute">${k}</dt><dd class="font-semibold text-right">${esc(v)}</dd></div>`).join('')}
+      </dl>
+      <button class="btn btn-o w-full mt-3" data-profile-view>Ver perfil</button>
+    </div>
+  </div>
+  <div class="card p-2">
+    <p class="text-xs font-semibold text-kc-mute px-2 py-1">Atalhos</p>
+    ${shortcuts.map(([i,l,k])=>`<button data-shortcut="${k}" class="w-full flex items-center gap-2 px-2 py-2.5 rounded-lg text-sm hover:bg-kc-bg text-left"><span class="text-kc-green">${ico(i,17)}</span>${l}</button>`).join('')}
+    <button data-shortcut="tour" class="w-full flex items-center gap-2 px-2 py-2.5 rounded-lg text-sm hover:bg-kc-bg text-left"><span class="text-kc-soil">${ico('play',17)}</span>Demonstração guiada</button>
+  </div>`;
+  $('#composerAvatar').innerHTML=avatar(p.name,40);
+  $('#postingAs').textContent=`A publicar como ${p.name} · ${p.role}`;
+}
+function viewProfileModal(){
+  const p=cur();
+  Modal.open('Perfil',`
+    <div class="flex items-center gap-3">${avatar(p.name,56)}<div><p class="font-bold">${esc(p.name)}</p><p class="text-sm text-kc-mute">${esc(p.role)} · ${esc(p.loc)}</p></div></div>
+    <div class="mt-3">${badge(p.badge)}</div>
+    <p class="text-sm mt-3">${esc(p.bio)}</p>
+    <p class="text-xs text-kc-mute mt-3">Perfil de demonstração. Não existe autenticação real nem dados pessoais verdadeiros.</p>`);
+}
+
+/* ---------- Filtros e pesquisa ---------- */
+function haystack(p){
+  return norm([p.product,p.cat,p.prov,p.mun,p.author,p.desc,p.type,p.type==='VENDO'?'venda vender':'compra comprar procura',p.unit].join(' '));
+}
+function matches(p){
+  const f=state.filters;
+  if(f.intent!=='all'&&p.type!==f.intent)return false;
+  if(f.cat!=='all'&&p.cat!==f.cat)return false;
+  if(f.prov!=='all'&&p.prov!==f.prov)return false;
+  if(f.mine&&p.authorId!==cur().id)return false;
+  if(f.cargo&&!p.cargo)return false;
+  if(state.q){const h=haystack(p);if(!norm(state.q).split(/\s+/).filter(Boolean).every(t=>h.includes(t)))return false}
+  return true;
+}
+const anyFilter=()=>{const f=state.filters;return f.intent!=='all'||f.cat!=='all'||f.prov!=='all'||f.mine||f.cargo||!!state.q};
+function clearFilters(){
+  state.filters={intent:'all',cat:'all',prov:'all',mine:false,cargo:false};state.q='';
+  $('#q').value='';syncFilterUI();renderFeed();
+}
+function syncFilterUI(){
+  $$('#intentSeg button').forEach(b=>b.classList.toggle('on',b.dataset.intent===state.filters.intent));
+  $('#flt-cat').value=state.filters.cat;$('#flt-prov').value=state.filters.prov;
+}
+
+/* ---------- Feed ---------- */
+function priceText(p){
+  if(p.priceMode==='negotiable')return `<span class="text-kc-soil font-bold">Preço negociável</span>`;
+  if(p.priceMode==='total')return `<span class="font-bold text-lg">${kz(p.price)}</span> <span class="text-xs text-kc-mute">preço total</span>`;
+  return `<span class="font-bold text-lg">${kz(p.price)}</span> <span class="text-xs text-kc-mute">/ ${UNIT_SING[p.unit]||p.unit.toLowerCase()}${p.type==='COMPRO'?' (máx.)':''}</span>`;
+}
+function cargoBar(c){
+  const pct=Math.min(100,Math.round(c.have/c.need*100)),done=c.have>=c.need;
+  return `<div class="mt-3 bg-kc-bg rounded-lg p-3">
+    <div class="flex items-center justify-between text-xs mb-1.5 gap-2">
+      <span class="font-semibold flex items-center gap-1">${ico('truck',14)} Agrupamento de carga → ${esc(c.dest)}</span><span class="font-bold text-kc-green">${pct}%</span>
+    </div>
+    <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+    <p class="text-xs text-kc-mute mt-1.5">${fmtNum(c.have)} kg de ${fmtNum(c.need)} kg reunidos${done?'':' · carga parcialmente preenchida'}</p>
+    ${done?'<p class="text-xs font-semibold text-kc-green mt-1">Carga completa — pronta para simulação de transporte.</p>':''}
+  </div>`;
+}
+/* Acções contextuais por perfil (regras da secção 9) */
+function actionsFor(p){
+  const me=cur(),own=p.authorId===me.id,soldOut=p.qty<=0,a=[];
+  let hint='';
+  if(own){a.push({k:'delete',l:'Eliminar anúncio',c:'btn-g',i:'trash'});return{a,hint:'O seu anúncio'}}
+  const carrier=me.key==='carrier';
+  if(p.type==='VENDO'){
+    if(soldOut)hint='Produto esgotado';
+    else if(carrier){
+      if(p.cargo)a.push({k:'transport',l:'Oferecer Transporte',c:'btn-t'});
+      else hint='Sem carga em formação neste anúncio';
+    }else{
+      a.push({k:'buy',l:'Comprar — Pagamento Seguro',c:'btn-p'});
+      if(p.cat==='Colheitas & Frescos')a.push({k:'swap',l:'Trocar por Insumos',c:'btn-o'});
+      if(p.cargo&&p.cargo.have<p.cargo.need)a.push({k:'join',l:'Juntar à Carga',c:'btn-o'});
+    }
+  }else{
+    if(me.key==='farmer')a.push({k:'propose',l:'Apresentar Proposta',c:'btn-p'});
+    else hint=carrier?'Anúncio de procura':'Anúncio de procura de outro comprador';
+  }
+  return{a,hint};
+}
+function postHTML(p){
+  const {a,hint}=actionsFor(p),soldOut=p.qty<=0;
+  return `<article class="card p-4 fade-in" data-post="${p.id}">
+    <header class="flex items-start gap-3">
+      ${avatar(p.author,44)}
+      <div class="min-w-0 flex-1">
+        <p class="font-semibold leading-tight truncate">${esc(p.author)}</p>
+        <p class="text-xs text-kc-mute flex items-start gap-1"><span class="mt-0.5 shrink-0">${ico('pin',12)}</span><span>${esc(p.mun)}, ${esc(p.prov)} · ${ago(p.ts)}</span></p>
+        <div class="mt-1 flex items-center gap-x-2 gap-y-1 flex-wrap">${badge(p.badge)}${ratingTxt(p.authorId)}</div>
+      </div>
+      <span class="chip ${p.type==='VENDO'?'bg-kc-green text-white':'bg-kc-soil text-white'}">${p.type}</span>
+    </header>
+    <div class="mt-3">
+      <div class="flex items-center gap-2 flex-wrap">
+        <h3 class="font-bold text-lg">${esc(p.product)}</h3>
+        <span class="chip ${CAT_STYLE[p.cat]||'bg-slate-100 text-slate-700'}">${esc(p.cat)}</span>
+        ${soldOut?'<span class="chip bg-red-50 text-red-700">Esgotado</span>':''}
+        ${p.negotiable&&p.priceMode!=='negotiable'?'<span class="chip bg-orange-50 text-kc-soil">Negociável</span>':''}
+      </div>
+      ${p.desc?`<p class="text-sm text-kc-ink/90 mt-1">${esc(p.desc)}</p>`:''}
+      <p class="text-sm mt-2"><span class="text-kc-mute">${p.type==='VENDO'?'Disponível:':'Procura:'}</span> <strong>${fmtNum(p.qty)} ${esc(p.unit.toLowerCase())}</strong></p>
+      <p class="mt-1">${priceText(p)}</p>
+    </div>
+    ${p.img?`<img src="${p.img}" alt="Fotografia de ${esc(p.product)}" loading="lazy" decoding="async" class="mt-3 rounded-lg w-full max-h-72 object-cover border border-kc-line">`:`<figure class="mt-3 relative rounded-lg overflow-hidden border border-kc-line">${artSVG(p.product,p.cat)}<figcaption class="absolute left-2 bottom-2 chip bg-white/90 text-kc-mute">Imagem ilustrativa</figcaption></figure>`}
+    ${p.cargo?cargoBar(p.cargo):''}
+    <footer class="mt-3 flex flex-wrap items-center gap-2">
+      ${a.map(x=>`<button class="btn ${x.c}" data-act="${x.k}" data-id="${p.id}">${x.i?ico(x.i,15):''}${x.l}</button>`).join('')}
+      ${hint?`<span class="text-xs text-kc-mute">${hint}</span>`:''}
+    </footer>
+  </article>`;
+}
+function renderFeed(){
+  const list=state.posts.filter(matches).sort((a,b)=>b.ts-a.ts);
+  const info=$('#fltInfo'),f=state.filters;
+  info.innerHTML=`<span class="text-kc-mute">${list.length} de ${state.posts.length} anúncios</span>`+liteBtn()+
+    (f.mine?`<span class="chip bg-kc-soft text-kc-green">Só os meus <button data-clr="mine" aria-label="Remover">✕</button></span>`:'')+
+    (f.cargo?`<span class="chip bg-sky-50 text-sky-800">Cargas em formação <button data-clr="cargo" aria-label="Remover">✕</button></span>`:'')+
+    (anyFilter()?`<button class="underline text-kc-green font-semibold ml-auto" data-clr="all">Limpar filtros</button>`:'');
+  $('#feed').innerHTML=list.length?list.map(postHTML).join(''):
+    `<div class="card p-8 text-center"><div class="text-kc-mute mb-2 flex justify-center">${ico('sprout',36)}</div><p class="font-semibold">Sem resultados</p><p class="text-sm text-kc-mute mt-1">Experimente alterar a pesquisa ou os filtros.</p>${anyFilter()?'<button class="btn btn-o mt-3" data-clr="all">Limpar filtros</button>':''}</div>`;
+  renderSide();
+}
+
+/* ---------- Coluna direita: cargas e resumo ---------- */
+function renderSide(){
+  renderHeroStats();
+  const cargos=state.posts.filter(p=>p.cargo);
+  $('#cargoWidget').innerHTML=`<h2 class="font-bold text-sm mb-2 flex items-center gap-1.5">${ico('truck',16)} Cargas em formação</h2>`+
+    (cargos.length?cargos.map(p=>{const pct=Math.min(100,Math.round(p.cargo.have/p.cargo.need*100));
+      return `<button data-cargo-focus class="w-full text-left py-2 border-t border-kc-line first:border-0"><p class="text-sm font-semibold">${esc(p.product)} · ${esc(p.mun)} → ${esc(p.cargo.dest)}</p><div class="bar mt-1.5"><i style="width:${pct}%"></i></div><p class="text-xs text-kc-mute mt-1">${fmtNum(p.cargo.have)} / ${fmtNum(p.cargo.need)} kg</p></button>`}).join(''):
+      '<p class="text-sm text-kc-mute">Nenhuma carga em formação.</p>');
+  const v=state.posts.filter(p=>p.type==='VENDO').length,c=state.posts.length-v,provs=new Set(state.posts.map(p=>p.prov)).size;
+  $('#summaryWidget').innerHTML=`<h2 class="font-bold text-sm mb-2">Resumo do mercado</h2>
+    <div class="grid grid-cols-3 text-center gap-2">
+      <div class="bg-kc-bg rounded-lg py-2"><p class="font-bold text-kc-green text-lg">${v}</p><p class="text-[11px] text-kc-mute">Vendo</p></div>
+      <div class="bg-kc-bg rounded-lg py-2"><p class="font-bold text-kc-soil text-lg">${c}</p><p class="text-[11px] text-kc-mute">Compro</p></div>
+      <div class="bg-kc-bg rounded-lg py-2"><p class="font-bold text-lg">${provs}</p><p class="text-[11px] text-kc-mute">Províncias</p></div>
+    </div>`;
+}
+
+/* ---------- Actividade ao vivo (simulada, a cada 8 s) ---------- */
+const ACT_INIT=[
+  ['Camião Canter com 2 toneladas livres saindo do Huambo para Luanda.','há 4 min'],
+  ['Restaurante em Viana reservou 40 sacos de batata.','há 9 min'],
+  ['Novo lote de adubo NPK validado em Malanje.','há 15 min'],
+  ['Agricultor do Bailundo publicou 120 sacos de milho.','há 22 min'],
+  ['Comprador de Benguela procura fornecedores de cebola.','há 31 min']
+];
+const ACT_POOL=[
+  'Camião Canter com 2 toneladas livres saindo do Huambo para Luanda.',
+  'Restaurante em Viana reservou 40 sacos de batata.',
+  'Novo lote de adubo NPK validado em Malanje.',
+  'Agricultor do Bailundo publicou 120 sacos de milho.',
+  'Comprador de Benguela procura fornecedores de cebola.',
+  'Transportador disponibilizou espaço de carga para Lubango.',
+  'Cooperativa de Waku Kungo disponibilizou mandioca.',
+  'Agricultor do Cuito publicou 30 sacos de feijão.',
+  'Comprador do Uíge procura fornecedores de café.',
+  'Carga de milho do Bailundo atingiu 75% da capacidade.',
+  'Agente local validou 3 novos produtores em Calandula.',
+  'Novo anúncio de sementes de tomate em Benguela.'
+];
+const actLI=(txt,time)=>`<li class="flex gap-2 fade-in"><span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-kc-green2 shrink-0"></span><div><p class="leading-snug">${esc(txt)}</p><p class="text-[11px] text-kc-mute">${time}</p></div></li>`;
+let actIdx=0;
+function initActivity(){
+  $('#activity').innerHTML=ACT_INIT.map(([t,h])=>actLI(t,h)).join('');
+  setInterval(()=>{
+    if(document.hidden)return;
+    const ul=$('#activity');
+    ul.insertAdjacentHTML('afterbegin',actLI(ACT_POOL[actIdx++%ACT_POOL.length],hhmm(new Date())));
+    while(ul.children.length>7)ul.lastElementChild.remove();
+  },8000);
+}
+
+/* ---------- Composer (publicação rápida) ---------- */
+const optList=(arr,sel)=>arr.map(x=>`<option value="${esc(x)}"${x===sel?' selected':''}>${esc(x)}</option>`).join('');
+function setupSelects(){
+  $('#f-cat').innerHTML=optList(CATS);
+  $('#f-unit').innerHTML=optList(UNITS);
+  $('#f-prov').innerHTML='<option value="">Seleccione…</option>'+optList(PROVS);
+  $('#munList').innerHTML=Object.keys(MUNS).map(m=>`<option value="${esc(m)}">`).join('');
+  $('#flt-cat').innerHTML='<option value="all">Todas as categorias</option>'+FILTER_CATS.map(c=>`<option>${esc(c)}</option>`).join('');
+  $('#flt-prov').innerHTML='<option value="all">Todas as províncias</option>'+PROVS.map(c=>`<option>${esc(c)}</option>`).join('');
+}
+function syncComposer(){
+  const t=state.type,cat=$('#f-cat').value,unit=$('#f-unit').value,mode=$('#f-pmode').value;
+  $$('#typeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.type===t));
+  const ph={'Colheitas & Frescos':'Ex.: Milho','Sementes & Adubos':'Ex.: Fertilizante NPK','Transporte & Cargas':'Ex.: Canter Huambo → Luanda','Equipamentos Agrícolas':'Ex.: Motobomba','Outros Produtos Agrícolas':'Ex.: Mel'}[cat];
+  $('#f-product').placeholder=ph;
+  $('#l-product').textContent=cat==='Transporte & Cargas'?'Rota / tipo de carga':(t==='VENDO'?'Produto à venda':'Produto que procura');
+  $('#priceWrap').classList.toggle('hidden',mode==='negotiable');
+  $('#negoWrap').classList.toggle('hidden',mode==='negotiable');
+  $('#l-price').textContent=(mode==='total'?'Preço total (Kz)':`Preço por ${UNIT_SING[unit]||'unidade'} (Kz)`)+(t==='COMPRO'?' — máximo':'');
+}
+function openComposer(){
+  $('#composerOpen').classList.add('hidden');$('#voiceQuick').classList.add('hidden');$('#composerForm').classList.remove('hidden');
+  $('#f-product').focus({preventScroll:true});
+}
+function closeComposer(){
+  $('#composerForm').classList.add('hidden');$('#composerOpen').classList.remove('hidden');$('#voiceQuick').classList.remove('hidden');
+}
+function applyProfileDefaults(){
+  const p=cur();
+  state.type=p.defType;
+  $('#f-cat').value=p.defCat;
+  $('#f-unit').value=p.defCat==='Transporte & Cargas'?'Toneladas':'Sacos';
+  $('#f-prov').value=p.defProv;$('#f-mun').value=p.defMun;
+  syncComposer();
+}
+function clearErrs(){$$('.err').forEach(e=>e.textContent='');$$('.inp.bad').forEach(e=>e.classList.remove('bad'))}
+function setErr(k,msg){const e=$('#err-'+k);if(e)e.textContent=msg;const i=$('#f-'+k);if(i)i.classList.add('bad')}
+function resetComposer(){
+  $('#composerForm').reset();state.img=null;if(!voiceBusy)$('#voiceBox').classList.add('hidden');$('#imgPrev').classList.add('hidden');clearErrs();applyProfileDefaults();
+}
+function compressImage(file){
+  return new Promise((res,rej)=>{
+    const fr=new FileReader();
+    fr.onerror=rej;
+    fr.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{
+      const max=640,s=Math.min(1,max/Math.max(im.width,im.height));
+      const c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72));
+    };im.src=fr.result};
+    fr.readAsDataURL(file);
+  });
+}
+function submitPost(e){
+  e.preventDefault();clearErrs();
+  const d={
+    type:state.type,cat:$('#f-cat').value,product:$('#f-product').value.trim(),desc:$('#f-desc').value.trim(),
+    qty:parseFloat($('#f-qty').value),unit:$('#f-unit').value,priceMode:$('#f-pmode').value,
+    price:parseFloat($('#f-price').value),prov:$('#f-prov').value,mun:$('#f-mun').value.trim(),nego:$('#f-nego').checked
+  };
+  let bad=false;
+  if(d.product.length<2){setErr('product','Indique o nome do produto.');bad=true}
+  if(!(d.qty>0)||d.qty>10000000){setErr('qty','Quantidade inválida (maior que zero).');bad=true}
+  if(d.priceMode!=='negotiable'&&!(d.price>0)){setErr('price','Indique um valor maior que zero.');bad=true}
+  if(!d.prov){setErr('prov','Seleccione a província.');bad=true}
+  if(d.mun.length<2){setErr('mun','Indique o município ou localidade.');bad=true}
+  if(bad){toast('Verifique os campos assinalados.','err');return}
+  const me=cur();
+  state.posts.unshift({
+    id:'p'+Date.now().toString(36),authorId:me.id,author:me.name,badge:me.badge,type:d.type,cat:d.cat,product:d.product,desc:d.desc,
+    qty:d.qty,unit:d.unit,priceMode:d.priceMode,price:d.priceMode==='negotiable'?0:d.price,
+    negotiable:d.priceMode==='negotiable'||d.nego,prov:d.prov,mun:d.mun,img:state.img,ts:Date.now(),cargo:null
+  });
+  savePosts();
+  resetComposer();closeComposer();
+  renderProfile();renderFeed();
+  toast(`Anúncio "${d.product}" publicado com sucesso!`);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* =====================================================================
+   FASE 2 — compra, permuta, proposta, agrupamento de carga e pedidos
+   (tudo simulado: nenhum dinheiro real, nenhum PIN, nenhuma API)
+   ===================================================================== */
+const STATUS=['Pendente','Confirmado','Em preparação','Em transporte','Concluído','Cancelado'];
+const NEXT={'Pendente':'Confirmado','Confirmado':'Em preparação','Em preparação':'Em transporte','Em transporte':'Concluído'};
+const ST_STYLE={'Pendente':'bg-amber-50 text-amber-800','Confirmado':'bg-sky-50 text-sky-800','Em preparação':'bg-indigo-50 text-indigo-800','Em transporte':'bg-orange-50 text-kc-soil','Concluído':'bg-kc-soft text-kc-green','Cancelado':'bg-red-50 text-red-700'};
+const KIND_LBL={compra:'Compra',permuta:'Permuta de insumos',proposta:'Proposta de fornecimento',carga:'Adesão a carga',transporte:'Oferta de transporte'};
+const METHODS=[
+  {k:'multicaixa',l:'Multicaixa Express',d:'Método simulado — sem ligação real'},
+  {k:'unitel',l:'Unitel Money',d:'Método simulado — sem ligação real'},
+  {k:'saldo',l:'Saldo de demonstração',d:'Utiliza o saldo fictício desta conta'}
+];
+const METHOD_LBL=Object.fromEntries(METHODS.map(m=>[m.k,m.l]));
+const INSUMOS=['Fertilizante NPK','Sementes','Ferramentas agrícolas','Pesticida / herbicida','Outros insumos'];
+const ESCROW='Pagamento Seguro (simulação): na demonstração o valor fica "retido" até o pedido ser concluído. Não é movido dinheiro real e nunca são pedidos PIN nem dados bancários.';
+const defaultWallet=()=>({farmer:125000,buyer:450000,carrier:60000});
+const WALLET_OF={manuel:'farmer',ana:'buyer',carlos:'carrier'};
+
+function seedOrders(){
+  const now=Date.now(),H=3600000,chain=['Pendente','Confirmado','Em preparação','Em transporte','Concluído'];
+  const mk=o=>({seed:true,...o,history:chain.slice(0,chain.indexOf(o.status)+1).map((s,i)=>({s,ts:Math.min(now,o.ts+i*2*H)}))});
+  return [
+    mk({id:'PED-1001',kind:'compra',postId:'s2',product:'Batata rena',unit:'Sacos',sellerId:'maria',seller:'Maria Domingos',buyerId:'ana',buyer:'Ana Comercial',qty:10,unitPrice:18000,total:180000,method:'multicaixa',status:'Em transporte',ts:now-30*H}),
+    mk({id:'PED-1002',kind:'compra',postId:'s4',product:'Feijão',unit:'Sacos',sellerId:'joao',seller:'João Pedro',buyerId:'ana',buyer:'Ana Comercial',qty:5,unitPrice:25000,total:125000,method:'unitel',status:'Confirmado',ts:now-8*H}),
+    mk({id:'PED-1003',kind:'compra',postId:'s1',product:'Milho',unit:'Sacos',sellerId:'manuel',seller:'Manuel António',buyerId:'kifica',buyer:'Restaurante Kifica',qty:20,unitPrice:12000,total:240000,method:'saldo',status:'Em preparação',ts:now-20*H}),
+    mk({id:'PED-1004',kind:'permuta',postId:'s1',product:'Milho',unit:'Sacos',sellerId:'manuel',seller:'Manuel António',buyerId:'agrof',buyer:'AgroFornecedor',qty:10,unitPrice:0,total:0,method:null,status:'Pendente',ts:now-3*H,swap:{item:'Fertilizante NPK',qty:4,value:140000}})
+  ];
+}
+state.orders=store.get('orders',null)||seedOrders();
+state.wallet=store.get('wallet',null)||defaultWallet();
+const saveOrders=()=>store.set('orders',state.orders);
+const saveWallet=()=>store.set('wallet',state.wallet);
+const doneBy=(role,id)=>state.orders.filter(o=>o.kind==='compra'&&o.status==='Concluído'&&!o.seed&&o[role+'Id']===id).length;
+const openFor=id=>state.orders.filter(o=>o.buyerId===id&&!['Concluído','Cancelado'].includes(o.status)).length;
+
+/* ---------- Ajudantes ---------- */
+const isIntUnit=u=>['Sacos','Caixas','Unidades'].includes(u);
+const qtyTxt=(q,u)=>`${fmtNum(q)} ${q===1&&UNIT_SING[u]?UNIT_SING[u]:String(u).toLowerCase()}`;
+const fmtDT=ts=>{const d=new Date(ts);return d.toLocaleDateString('pt-PT')+' '+hhmm(d)};
+const thumb=p=>`<div class="w-24 h-16 rounded-lg overflow-hidden shrink-0 border border-kc-line bg-kc-bg">${p.img?`<img src="${p.img}" alt="" class="w-full h-full object-cover">`:artSVG(p.product,p.cat).replace('h-40 sm:h-48','h-16')}</div>`;
+function pushActivity(txt){
+  const ul=$('#activity');ul.insertAdjacentHTML('afterbegin',actLI(txt,hhmm(new Date())));
+  while(ul.children.length>7)ul.lastElementChild.remove();
+}
+function createOrder(o){
+  const n=state.orders.reduce((m,x)=>Math.max(m,parseInt(String(x.id).replace(/\D/g,''),10)||0),1000)+1;
+  const ts=Date.now();
+  const full={...o,id:'PED-'+n,ts,history:[{s:o.status,ts}]};
+  state.orders.unshift(full);saveOrders();return full;
+}
+function modalDone(title,msg,subHTML){
+  $('#modalTitle').textContent=title;
+  $('#modalBody').innerHTML=`<div class="text-center py-6 space-y-3">
+    <div class="mx-auto w-14 h-14 rounded-full bg-kc-soft text-kc-green flex items-center justify-center">${ico('check',30)}</div>
+    <h4 class="font-bold text-lg">${esc(msg)}</h4>${subHTML}
+    <div class="flex gap-2 justify-center pt-2"><button class="btn btn-g" data-close>Continuar</button><button class="btn btn-p" id="goOrders">Ver pedidos</button></div></div>`;
+  $('#goOrders').onclick=()=>{Modal.close();setView('orders')};
+}
+function modalWorking(txt,sub){
+  $('#modalBody').innerHTML=`<div class="py-10 flex flex-col items-center gap-3"><div class="spin"></div><p class="font-semibold">${esc(txt)}</p><p class="text-xs text-kc-mute">${esc(sub)}</p></div>`;
+}
+const postHead=(p,extra='')=>`<div class="flex gap-3">${thumb(p)}<div class="min-w-0"><p class="font-bold">${esc(p.product)}</p><p class="text-sm text-kc-mute flex items-center gap-1.5">${avatar(p.author,20)}<span class="truncate">${esc(p.author)}</span></p><p class="text-xs text-kc-mute">${esc(p.mun)}, ${esc(p.prov)}${extra}</p></div></div>`;
+const modalButtons=(label)=>`<div class="flex justify-end gap-2"><button class="btn btn-g" data-close>Cancelar</button><button class="btn btn-p" id="m-ok">${label}</button></div>`;
+const errBox='<p id="m-err" class="text-sm text-red-600 min-h-[1.25rem]" role="alert"></p>';
+const mErr=m=>{$('#m-err').textContent=m};
+const unitRef=p=>p.priceMode==='unit'?p.price:p.priceMode==='total'?Math.round(p.price/Math.max(p.qty,1)):0;
+
+/* ---------- 1. Comprar — Pagamento Seguro ---------- */
+function openBuy(post){
+  const me=cur();
+  if(post.authorId===me.id)return toast('Não pode comprar o seu próprio anúncio.','err');
+  if(post.type!=='VENDO')return toast('Este é um anúncio de procura. Use "Apresentar Proposta".','err');
+  if(post.qty<=0)return toast('Produto esgotado.','err');
+  const nego=post.priceMode==='negotiable',ref=unitRef(post),sing=UNIT_SING[post.unit]||'unidade',intU=isIntUnit(post.unit);
+  Modal.open('Comprar — Pagamento Seguro',`<div class="space-y-4" id="buyBox">
+    ${postHead(post)}
+    <dl class="grid grid-cols-2 gap-2 text-sm bg-kc-bg rounded-lg p-3">
+      <div><dt class="text-xs text-kc-mute">Disponível</dt><dd class="font-semibold">${qtyTxt(post.qty,post.unit)}</dd></div>
+      <div><dt class="text-xs text-kc-mute">Preço unitário</dt><dd class="font-semibold">${nego?'Negociável':kz(ref)+' / '+sing}</dd></div>
+    </dl>
+    ${nego?`<div><label class="lbl" for="b-price">O seu preço por ${sing} (Kz)</label><input id="b-price" type="number" inputmode="decimal" min="0" step="any" class="inp" placeholder="0"><p class="text-xs text-kc-mute mt-1">Preço negociável: a sua oferta fica sujeita à confirmação do vendedor.</p></div>`:''}
+    <div><label class="lbl" for="b-qty">Quantidade (${esc(post.unit.toLowerCase())})</label><input id="b-qty" type="number" inputmode="decimal" min="0" step="${intU?1:'any'}" max="${post.qty}" value="1" class="inp"></div>
+    <fieldset><legend class="lbl">Método de pagamento (simulado)</legend><div class="space-y-2">
+      ${METHODS.map((m,i)=>`<label class="flex items-center gap-3 border border-kc-line rounded-lg p-3 cursor-pointer"><input type="radio" name="b-method" value="${m.k}" ${i===0?'checked':''} class="accent-green-700"><span class="flex-1"><span class="block text-sm font-semibold">${m.l}</span><span class="block text-xs text-kc-mute">${m.d}</span></span></label>`).join('')}
+    </div></fieldset>
+    <div class="rounded-lg border border-kc-line p-3 text-sm space-y-1" id="b-sum"></div>
+    <p class="text-xs text-kc-mute">${ESCROW}</p>
+    ${errBox}${modalButtons('Confirmar pagamento')}</div>`);
+  const $q=$('#b-qty'),$p=$('#b-price'),sum=$('#b-sum');
+  const upd=()=>{
+    const q=parseFloat($q.value)||0,unit=nego?(parseFloat($p.value)||0):ref,sub=Math.round(q*unit),bal=state.wallet[state.profile];
+    sum.innerHTML=`<div class="flex justify-between"><span class="text-kc-mute">Subtotal</span><strong>${kz(sub)}</strong></div>
+      <div class="flex justify-between"><span class="text-kc-mute">Saldo de demonstração</span><span>${kz(bal)}</span></div>
+      <div class="flex justify-between"><span class="text-kc-mute">Saldo após a compra</span><span class="${bal-sub<0?'text-red-600 font-semibold':''}">${kz(bal-sub)}</span></div>`;
+  };
+  $('#buyBox').addEventListener('input',upd);upd();
+  $('#m-ok').onclick=()=>{
+    mErr('');
+    const q=parseFloat($q.value),unit=nego?parseFloat($p.value):ref;
+    if(!(q>0))return mErr('Indique uma quantidade válida (maior que zero).');
+    if(intU&&!Number.isInteger(q))return mErr(`A quantidade em ${post.unit.toLowerCase()} tem de ser um número inteiro.`);
+    if(q>post.qty)return mErr(`Só existem ${qtyTxt(post.qty,post.unit)} disponíveis.`);
+    if(!(unit>0))return mErr('Indique o preço por unidade que propõe (maior que zero).');
+    const sub=Math.round(q*unit),bal=state.wallet[state.profile];
+    if(bal<sub)return mErr(`Saldo de demonstração insuficiente: tem ${kz(bal)} e faltam ${kz(sub-bal)}.`);
+    const method=($('input[name=b-method]:checked')||{}).value||'saldo';
+    modalWorking('A processar pagamento simulado…',`${METHOD_LBL[method]} · sem transacção real`);
+    setTimeout(()=>finishBuy(post.id,q,unit,sub,method),900);
+  };
+}
+function finishBuy(postId,q,unit,sub,method){
+  const me=cur(),live=state.posts.find(x=>x.id===postId);
+  if(!live||live.qty<q||state.wallet[state.profile]<sub){Modal.close();return toast('Não foi possível concluir: a disponibilidade ou o saldo mudou.','err')}
+  state.wallet[state.profile]-=sub;
+  if(live.priceMode==='total'){live.price=Math.round(live.price/live.qty);live.priceMode='unit'}
+  live.qty=Math.round((live.qty-q)*1000)/1000;
+  const o=createOrder({kind:'compra',postId:live.id,product:live.product,unit:live.unit,sellerId:live.authorId,seller:live.author,buyerId:me.id,buyer:me.name,qty:q,unitPrice:unit,total:sub,method,status:'Pendente'});
+  saveWallet();savePosts();
+  pushActivity(`${me.name} reservou ${qtyTxt(q,live.unit)} de ${live.product} (pagamento simulado).`);
+  renderProfile();renderFeed();renderOrders();
+  modalDone('Pedido registado','Pagamento simulado efectuado',
+    `<p class="text-sm text-kc-mute">${o.id} · ${esc(qtyTxt(q,live.unit))} de ${esc(live.product)}</p>
+     <p class="text-sm">Total: <strong>${kz(sub)}</strong> via ${esc(METHOD_LBL[method])}.<br>Estado: <strong>Pendente</strong> — a aguardar confirmação do vendedor.</p>
+     ${live.qty<=0?'<p class="text-sm font-semibold text-red-700">Este produto ficou esgotado.</p>':''}
+     <p class="text-xs text-kc-mute">${ESCROW}</p>`);
+}
+
+/* ---------- 2. Trocar por Insumos (proposta pendente) ---------- */
+function openSwap(post){
+  const me=cur();
+  if(post.authorId===me.id)return toast('Não pode propor permuta no seu próprio anúncio.','err');
+  if(post.type!=='VENDO'||post.qty<=0)return toast('Este produto não está disponível para permuta.','err');
+  const ref=unitRef(post),intU=isIntUnit(post.unit);
+  Modal.open('Trocar por Insumos',`<div class="space-y-4" id="swapBox">
+    ${postHead(post)}
+    <div class="grid grid-cols-2 gap-3">
+      <div class="col-span-2 sm:col-span-1"><label class="lbl" for="w-qty">Quantidade pretendida (${esc(post.unit.toLowerCase())})</label><input id="w-qty" type="number" inputmode="decimal" min="0" step="${intU?1:'any'}" max="${post.qty}" value="1" class="inp"><p class="text-xs text-kc-mute mt-1">Disponível: ${qtyTxt(post.qty,post.unit)}</p></div>
+      <div class="col-span-2 sm:col-span-1"><label class="lbl" for="w-item">Insumo oferecido</label><select id="w-item" class="inp">${optList(INSUMOS)}</select></div>
+      <div><label class="lbl" for="w-iq">Quantidade do insumo</label><input id="w-iq" type="number" inputmode="decimal" min="0" step="any" class="inp" placeholder="0"></div>
+      <div><label class="lbl" for="w-val">Valor estimado total (Kz)</label><input id="w-val" type="number" inputmode="decimal" min="0" step="any" class="inp" placeholder="0"></div>
+    </div>
+    <div class="rounded-lg border border-kc-line p-3 text-sm space-y-1" id="w-sum"></div>
+    <p class="text-xs text-kc-mute">A permuta não é uma compra concluída: fica como proposta <strong>Pendente</strong> até o vendedor responder. Sem movimento de dinheiro.</p>
+    ${errBox}${modalButtons('Enviar proposta')}</div>`);
+  const sum=$('#w-sum');
+  const upd=()=>{
+    const q=parseFloat($('#w-qty').value)||0,iq=parseFloat($('#w-iq').value)||0,val=parseFloat($('#w-val').value)||0,item=$('#w-item').value,want=ref*q;
+    sum.innerHTML=`<p><span class="text-kc-mute">Pretende:</span> <strong>${qtyTxt(q,post.unit)} de ${esc(post.product)}</strong>${ref?` (referência ≈ ${kz(want)})`:''}</p>
+      <p><span class="text-kc-mute">Oferece:</span> <strong>${fmtNum(iq)} × ${esc(item)}</strong> (≈ ${kz(val)})</p>
+      <p class="text-xs text-kc-mute">${ref&&val>0?`A oferta cobre cerca de <strong>${Math.round(val/want*100)}%</strong> do valor de referência.`:'Preço negociável — o vendedor avalia a proposta.'}</p>`;
+  };
+  $('#swapBox').addEventListener('input',upd);upd();
+  $('#m-ok').onclick=()=>{
+    mErr('');
+    const q=parseFloat($('#w-qty').value),iq=parseFloat($('#w-iq').value),val=parseFloat($('#w-val').value),item=$('#w-item').value;
+    if(!(q>0))return mErr('Indique a quantidade pretendida (maior que zero).');
+    if(intU&&!Number.isInteger(q))return mErr(`A quantidade em ${post.unit.toLowerCase()} tem de ser um número inteiro.`);
+    if(q>post.qty)return mErr(`Só existem ${qtyTxt(post.qty,post.unit)} disponíveis.`);
+    if(!(iq>0))return mErr('Indique a quantidade de insumo que oferece.');
+    if(!(val>0))return mErr('Indique o valor estimado do insumo (maior que zero).');
+    const o=createOrder({kind:'permuta',postId:post.id,product:post.product,unit:post.unit,sellerId:post.authorId,seller:post.author,buyerId:me.id,buyer:me.name,qty:q,unitPrice:0,total:0,method:null,status:'Pendente',swap:{item,qty:iq,value:val}});
+    pushActivity(`${me.name} propôs permuta: ${fmtNum(iq)} × ${item} por ${qtyTxt(q,post.unit)} de ${post.product}.`);
+    renderProfile();renderOrders();
+    modalDone('Proposta de permuta enviada','Proposta enviada ao vendedor',
+      `<p class="text-sm text-kc-mute">${o.id} · ${esc(fmtNum(iq))} × ${esc(item)} por ${esc(qtyTxt(q,post.unit))} de ${esc(post.product)}</p>
+       <p class="text-sm">Estado: <strong>Pendente</strong> — a aguardar resposta de ${esc(post.author)}.</p>`);
+  };
+}
+
+/* ---------- 3. Apresentar Proposta (agricultor → anúncio COMPRO) ---------- */
+function openPropose(post){
+  const me=cur();
+  if(me.key!=='farmer')return toast('Só agricultores podem apresentar propostas de fornecimento.','err');
+  if(post.type!=='COMPRO'||post.authorId===me.id)return;
+  const intU=isIntUnit(post.unit),sing=UNIT_SING[post.unit]||'unidade';
+  Modal.open('Apresentar Proposta',`<div class="space-y-4">
+    ${postHead(post)}
+    <p class="text-sm bg-kc-bg rounded-lg p-3">Procura: <strong>${qtyTxt(post.qty,post.unit)}</strong> · ${post.priceMode==='negotiable'?'preço negociável':'até '+kz(post.price)+' / '+sing}</p>
+    <div class="grid grid-cols-2 gap-3">
+      <div><label class="lbl" for="p-qty">Quantidade que fornece (${esc(post.unit.toLowerCase())})</label><input id="p-qty" type="number" inputmode="decimal" min="0" step="${intU?1:'any'}" max="${post.qty}" value="${post.qty}" class="inp"></div>
+      <div><label class="lbl" for="p-price">Preço por ${sing} (Kz)</label><input id="p-price" type="number" inputmode="decimal" min="0" step="any" value="${post.priceMode==='unit'?post.price:''}" class="inp" placeholder="0"></div>
+    </div>
+    <div><label class="lbl" for="p-note">Mensagem (opcional)</label><textarea id="p-note" rows="2" maxlength="200" class="inp" placeholder="Ex.: Posso entregar na próxima semana."></textarea></div>
+    <div class="rounded-lg border border-kc-line p-3 text-sm" id="p-sum"></div>
+    ${errBox}${modalButtons('Enviar proposta')}</div>`);
+  const upd=()=>{const q=parseFloat($('#p-qty').value)||0,pr=parseFloat($('#p-price').value)||0;$('#p-sum').innerHTML=`Total da proposta: <strong>${kz(Math.round(q*pr))}</strong>`};
+  $('#p-qty').closest('.space-y-4').addEventListener('input',upd);upd();
+  $('#m-ok').onclick=()=>{
+    mErr('');
+    const q=parseFloat($('#p-qty').value),pr=parseFloat($('#p-price').value),note=$('#p-note').value.trim();
+    if(!(q>0))return mErr('Indique a quantidade que fornece (maior que zero).');
+    if(intU&&!Number.isInteger(q))return mErr(`A quantidade em ${post.unit.toLowerCase()} tem de ser um número inteiro.`);
+    if(q>post.qty)return mErr(`O comprador procura no máximo ${qtyTxt(post.qty,post.unit)}.`);
+    if(!(pr>0))return mErr('Indique o preço por unidade (maior que zero).');
+    const o=createOrder({kind:'proposta',postId:post.id,product:post.product,unit:post.unit,sellerId:me.id,seller:me.name,buyerId:post.authorId,buyer:post.author,qty:q,unitPrice:pr,total:Math.round(q*pr),method:null,status:'Pendente',note});
+    pushActivity(`${me.name} apresentou proposta para fornecer ${qtyTxt(q,post.unit)} de ${post.product}.`);
+    renderProfile();renderOrders();
+    modalDone('Proposta enviada','Proposta de fornecimento enviada',
+      `<p class="text-sm text-kc-mute">${o.id} · ${esc(qtyTxt(q,post.unit))} de ${esc(post.product)} a ${esc(kz(pr))} / ${esc(sing)}</p>
+       <p class="text-sm">Estado: <strong>Pendente</strong> — a aguardar resposta de ${esc(post.author)}.</p>`);
+  };
+}
+
+/* ---------- 4. Juntar à Carga ---------- */
+function openJoin(post){
+  const me=cur(),c=post.cargo;
+  if(!c)return;
+  if(post.authorId===me.id)return toast('Esta carga é do seu próprio anúncio.','err');
+  const rem=Math.round((c.need-c.have)*100)/100;
+  if(rem<=0)return toast('Carga completa — pronta para simulação de transporte.','info');
+  const pct=n=>Math.min(100,Math.round(n/c.need*100));
+  Modal.open('Juntar à Carga',`<div class="space-y-4" id="joinBox">
+    ${postHead(post,` → ${esc(c.dest)}`)}
+    <div class="bg-kc-bg rounded-lg p-3">
+      <div class="bar" id="j-bar"><i style="width:${pct(c.have)}%"></i></div>
+      <div class="grid grid-cols-3 text-center mt-3 text-sm">
+        <div><p class="font-bold">${fmtNum(c.have)} kg</p><p class="text-[11px] text-kc-mute">Reunido</p></div>
+        <div><p class="font-bold">${fmtNum(c.need)} kg</p><p class="text-[11px] text-kc-mute">Necessário</p></div>
+        <div><p class="font-bold text-kc-soil">${fmtNum(rem)} kg</p><p class="text-[11px] text-kc-mute">Em falta</p></div>
+      </div>
+    </div>
+    <div><label class="lbl" for="j-kg">A sua contribuição (kg)</label>
+      <input id="j-kg" type="number" inputmode="decimal" min="0" step="any" class="inp" placeholder="0">
+      <div class="flex flex-wrap gap-2 mt-2">${[50,100,250,500].filter(v=>v<rem).map(v=>`<button type="button" class="btn btn-g !min-h-[34px] !text-xs" data-kg="${v}">${v} kg</button>`).join('')}<button type="button" class="btn btn-g !min-h-[34px] !text-xs" data-kg="${rem}">Máx. (${fmtNum(rem)} kg)</button></div>
+    </div>
+    <p class="text-sm" id="j-after"></p>
+    <p class="text-xs text-kc-mute">Adesão simulada: não há compromisso real de entrega nem pagamento.</p>
+    ${errBox}${modalButtons('Confirmar adesão')}</div>`);
+  const upd=()=>{const kg=parseFloat($('#j-kg').value)||0,tot=Math.min(c.need,c.have+Math.max(0,kg));
+    $('#j-bar i').style.width=pct(tot)+'%';
+    $('#j-after').innerHTML=`Após a adesão: <strong>${fmtNum(tot)} kg de ${fmtNum(c.need)} kg</strong> (${pct(tot)}%)`};
+  $('#joinBox').addEventListener('input',upd);
+  $('#joinBox').addEventListener('click',e=>{const b=e.target.closest('[data-kg]');if(b){$('#j-kg').value=b.dataset.kg;upd()}});
+  upd();
+  $('#m-ok').onclick=()=>{
+    mErr('');
+    const kg=Math.round(parseFloat($('#j-kg').value)*100)/100;
+    if(!(kg>0))return mErr('Indique uma contribuição válida (maior que zero).');
+    if(kg>rem)return mErr(`A carga só aceita mais ${fmtNum(rem)} kg.`);
+    const live=state.posts.find(x=>x.id===post.id);
+    if(!live||!live.cargo||live.cargo.need-live.cargo.have<kg)return mErr('A carga mudou entretanto. Feche e tente de novo.');
+    live.cargo.have=Math.min(live.cargo.need,Math.round((live.cargo.have+kg)*100)/100);
+    const o=createOrder({kind:'carga',postId:live.id,product:live.product,unit:'Kg',sellerId:live.authorId,seller:live.author,buyerId:me.id,buyer:me.name,qty:kg,unitPrice:0,total:0,method:null,status:'Confirmado',dest:live.cargo.dest});
+    savePosts();
+    const full=live.cargo.have>=live.cargo.need;
+    pushActivity(full?`Carga de ${live.product} (${live.mun} → ${live.cargo.dest}) ficou completa.`:`${me.name} juntou ${fmtNum(kg)} kg à carga de ${live.product} para ${live.cargo.dest}.`);
+    renderFeed();renderProfile();renderOrders();
+    modalDone('Adesão registada',full?'Carga completa':'Adesão à carga confirmada',
+      `<p class="text-sm text-kc-mute">${o.id} · ${esc(fmtNum(kg))} kg de ${esc(live.product)} → ${esc(live.cargo.dest)}</p>
+       <p class="text-sm">${full?'<strong>Carga completa — pronta para simulação de transporte.</strong>':`Reunidos <strong>${fmtNum(live.cargo.have)} kg de ${fmtNum(live.cargo.need)} kg</strong>.`}</p>`);
+  };
+}
+
+/* ---------- 5. Pedidos ---------- */
+let ordTab='all';
+const isFinal=s=>s==='Concluído'||s==='Cancelado';
+function myOrders(){
+  const id=cur().id;
+  const l=cur().key==='carrier'
+    ?state.orders.filter(o=>o.sellerId===id||((o.kind==='compra'||o.kind==='carga')&&['Confirmado','Em preparação','Em transporte'].includes(o.status)))
+    :state.orders.filter(o=>o.sellerId===id||o.buyerId===id);
+  return l.slice().sort((a,b)=>b.ts-a.ts);
+}
+const canAdvance=o=>!!NEXT[o.status]&&(cur().key==='carrier'?(o.kind==='transporte'||['Em preparação','Em transporte'].includes(o.status)):true);
+const canCancel=o=>(cur().key!=='carrier'||o.kind==='transporte')&&['Pendente','Confirmado','Em preparação'].includes(o.status);
+function orderValueTxt(o){
+  if(o.kind==='permuta')return `${fmtNum(o.swap.qty)} × ${o.swap.item} (≈ ${kz(o.swap.value)})`;
+  if(o.kind==='transporte')return `${kz(o.total)} de frete → ${o.dest||'—'}`;
+  if(o.kind==='carga')return `Adesão à carga → ${o.dest||'—'}`;
+  return kz(o.total);
+}
+const partyLabels=o=>o.kind==='transporte'?['Transportador','Organizador']:o.kind==='carga'?['Organizador','Aderente']:o.kind==='proposta'?['Fornecedor','Comprador']:['Vendedor','Comprador'];
+const methodTxt=o=>o.kind==='permuta'?'Permuta de insumos':o.kind==='transporte'?'A combinar':o.kind==='carga'?'—':o.kind==='proposta'?'A combinar':(METHOD_LBL[o.method]||'—')+' (simulado)';
+function stepper(o){
+  if(o.status==='Cancelado')return '';
+  const idx=STATUS.indexOf(o.status);
+  return `<ol class="flex items-center gap-1 mt-3" aria-label="Progresso do pedido">${STATUS.slice(0,5).map((s,i)=>`<li class="flex-1 h-1.5 rounded-full ${i<=idx?'bg-kc-green2':'bg-kc-line'}" title="${s}"></li>`).join('')}</ol>`;
+}
+function orderCard(o){
+  const [l1,l2]=partyLabels(o);
+  return `<article class="card p-4 fade-in" data-order="${esc(o.id)}">
+    <div class="flex items-start justify-between gap-2">
+      <div class="min-w-0"><p class="font-bold">${esc(o.product)} <span class="text-xs font-normal text-kc-mute">${esc(o.id)}</span></p><p class="text-xs text-kc-mute">${KIND_LBL[o.kind]} · ${fmtDT(o.ts)}</p></div>
+      <span class="chip ${ST_STYLE[o.status]} shrink-0">${o.status}</span>
+    </div>
+    <dl class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm mt-3">
+      <div><dt class="text-xs text-kc-mute">${l1}</dt><dd>${esc(o.seller)}</dd></div>
+      <div><dt class="text-xs text-kc-mute">${l2}</dt><dd>${esc(o.buyer)}</dd></div>
+      <div><dt class="text-xs text-kc-mute">Quantidade</dt><dd>${esc(qtyTxt(o.qty,o.unit))}</dd></div>
+      <div><dt class="text-xs text-kc-mute">Valor</dt><dd class="font-semibold">${esc(orderValueTxt(o))}</dd></div>
+      <div class="col-span-2"><dt class="text-xs text-kc-mute">Pagamento</dt><dd>${esc(methodTxt(o))}</dd></div>
+    </dl>
+    ${stepper(o)}
+    <div class="mt-3 flex flex-wrap gap-2">
+      <button class="btn btn-o !min-h-[36px]" data-oa="detail" data-id="${esc(o.id)}">Detalhes</button>
+      ${canAdvance(o)?`<button class="btn btn-p !min-h-[36px]" data-oa="next" data-id="${esc(o.id)}">Simular: ${NEXT[o.status]}</button>`:''}
+      ${canCancel(o)?`<button class="btn btn-g !min-h-[36px]" data-oa="cancel" data-id="${esc(o.id)}">Cancelar</button>`:''}
+    </div>
+  </article>`;
+}
+function renderOrders(){
+  const box=$('#ordersView');if(!box)return;
+  renderTransport();
+  const all=myOrders(),carrier=cur().key==='carrier';
+  const open=all.filter(o=>!isFinal(o.status)),done=all.filter(o=>o.status==='Concluído'),canc=all.filter(o=>o.status==='Cancelado');
+  const list=ordTab==='open'?open:ordTab==='done'?done:ordTab==='cancel'?canc:all;
+  const tabs=[['all','Todos',all.length],['open','Em curso',open.length],['done','Concluídos',done.length],['cancel','Cancelados',canc.length]];
+  box.innerHTML=`<div class="card p-4">
+    <h2 class="font-bold text-lg">${carrier?'Entregas e cargas':'Pedidos'}</h2>
+    <p class="text-xs text-kc-mute mt-0.5">Pedidos simulados e criados nesta demonstração.${carrier?' Aqui aparecem os pedidos prontos para transporte.':' Use "Simular" para fazer avançar o estado.'}</p>
+    <div class="seg mt-3 max-w-full overflow-x-auto" role="group" aria-label="Filtrar pedidos">${tabs.map(([k,l,n])=>`<button type="button" data-ordtab="${k}" class="${ordTab===k?'on':''} whitespace-nowrap">${l} (${n})</button>`).join('')}</div>
+  </div>`+(list.length?list.map(orderCard).join(''):`<div class="card p-8 text-center"><div class="text-kc-mute mb-2 flex justify-center">${ico('orders',36)}</div><p class="font-semibold">Sem pedidos nesta lista</p><p class="text-sm text-kc-mute mt-1">Compre um produto, proponha uma permuta ou junte-se a uma carga para ver pedidos aqui.</p></div>`);
+}
+function orderDetail(id){
+  const o=state.orders.find(x=>x.id===id);if(!o)return;
+  const [l1,l2]=partyLabels(o);
+  const rows=[['Produto',o.product],[l1,o.seller],[l2,o.buyer],['Quantidade',qtyTxt(o.qty,o.unit)]];
+  if(o.kind==='compra'||o.kind==='proposta')rows.push(['Preço unitário',kz(o.unitPrice)]);
+  rows.push(['Valor',orderValueTxt(o)],['Pagamento',methodTxt(o)],['Data',fmtDT(o.ts)]);
+  if(o.dateTs)rows.push(['Data estimada',fmtD(o.dateTs)]);
+  if(o.note)rows.push(['Mensagem',o.note]);
+  Modal.open(`Pedido ${o.id}`,`<div class="space-y-4">
+    <div class="flex items-center justify-between"><span class="text-sm text-kc-mute">${KIND_LBL[o.kind]}</span><span class="chip ${ST_STYLE[o.status]}">${o.status}</span></div>
+    <dl class="divide-y divide-kc-line text-sm">${rows.map(([k,v])=>`<div class="flex justify-between gap-3 py-2"><dt class="text-kc-mute">${esc(k)}</dt><dd class="font-medium text-right">${esc(v)}</dd></div>`).join('')}</dl>
+    <div><p class="lbl">Histórico</p><ol class="space-y-2 text-sm">${o.history.map(h=>`<li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full ${h.s==='Cancelado'?'bg-red-500':'bg-kc-green2'}"></span><span class="font-medium">${h.s}</span><span class="text-xs text-kc-mute ml-auto">${fmtDT(h.ts)}</span></li>`).join('')}</ol></div>
+    ${o.kind==='compra'?`<p class="text-xs text-kc-mute">${ESCROW}</p>`:''}
+    <div class="flex justify-end"><button class="btn btn-g" data-close>Fechar</button></div></div>`);
+}
+function advanceOrder(id){
+  const o=state.orders.find(x=>x.id===id);if(!o||!canAdvance(o))return;
+  o.status=NEXT[o.status];o.history.push({s:o.status,ts:Date.now()});
+  if(o.status==='Concluído'){
+    if(o.kind==='compra'){const w=WALLET_OF[o.sellerId];if(w){state.wallet[w]+=o.total;saveWallet()}}
+    if(o.kind==='permuta'){const p=state.posts.find(x=>x.id===o.postId);if(p){p.qty=Math.max(0,Math.round((p.qty-o.qty)*1000)/1000);savePosts();renderFeed()}}
+    if(o.kind==='transporte'&&!o.seed)releaseCap(o.qty);
+  }
+  saveOrders();renderOrders();renderProfile();
+  toast(`Pedido ${o.id}: ${o.status}`+(o.status==='Concluído'&&o.kind==='compra'&&WALLET_OF[o.sellerId]?' — valor libertado ao vendedor (simulado).':''),'info');
+}
+function cancelOrder(id){
+  const o=state.orders.find(x=>x.id===id);if(!o||!canCancel(o))return;
+  if(!confirm(`Cancelar o pedido ${o.id}?`+(o.kind==='compra'&&!o.seed?' O valor simulado será devolvido ao comprador.':'')))return;
+  o.status='Cancelado';o.history.push({s:'Cancelado',ts:Date.now()});
+  if(!o.seed){
+    const p=state.posts.find(x=>x.id===o.postId);
+    if(o.kind==='compra'){
+      const bw=WALLET_OF[o.buyerId];if(bw){state.wallet[bw]+=o.total;saveWallet()}
+      if(p){p.qty=Math.round((p.qty+o.qty)*1000)/1000;savePosts()}
+    }
+    if(o.kind==='carga'&&p&&p.cargo){p.cargo.have=Math.max(0,Math.round((p.cargo.have-o.qty)*100)/100);savePosts()}
+    if(o.kind==='transporte')releaseCap(o.qty);
+  }
+  saveOrders();renderOrders();renderProfile();renderFeed();
+  toast(`Pedido ${o.id} cancelado.`,'info');
+}
+function bindOrders(){
+  $('#ordersView').addEventListener('click',e=>{
+    const t=e.target.closest('[data-ordtab]');if(t){ordTab=t.dataset.ordtab;renderOrders();return}
+    const b=e.target.closest('[data-oa]');if(!b)return;
+    const id=b.dataset.id,k=b.dataset.oa;
+    if(k==='detail')orderDetail(id);else if(k==='next')advanceOrder(id);else if(k==='cancel')cancelOrder(id);
+  });
+}
+
+/* =====================================================================
+   FASE 3 — Transporte, publicar por voz (simulado) e USSD *456#
+   ===================================================================== */
+const ymd=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtD=ts=>new Date(ts).toLocaleDateString('pt-PT');
+const CAP_TOTAL=2000;
+function seedLoads(){
+  const D=86400000,now=Date.now();
+  return [
+    {id:'L-s1',postId:'s1',dateTs:now+3*D,partners:[]},
+    {id:'L-s5',postId:'s5',dateTs:now+6*D,partners:[{name:'Transportes Kuvale',kg:1500}]},
+    {id:'L-c3',postId:null,product:'Feijão',origin:'Cacuso',originProv:'Malanje',dest:'Luanda',have:1800,need:1800,organizer:'Cooperativa do Cacuso',organizerId:'coopc',dateTs:now+2*D,partners:[]},
+    {id:'L-c4',postId:null,product:'Fertilizante NPK',origin:'Huambo',originProv:'Huambo',dest:'Lubango',have:900,need:1500,organizer:'AgroFornecedor',organizerId:'agrof',dateTs:now+5*D,partners:[]}
+  ];
+}
+state.loads=store.get('loads',null)||seedLoads();
+if(!store.get('loads',null))store.set('loads',state.loads);
+state.cap=store.get('cap',null)||{avail:1200};
+const saveLoads=()=>store.set('loads',state.loads);
+const saveCap=()=>store.set('cap',state.cap);
+function releaseCap(kg){state.cap.avail=Math.min(CAP_TOTAL,Math.round((state.cap.avail+kg)*100)/100);saveCap()}
+
+/* ---------- Dados de transporte ---------- */
+function loadInfo(l){
+  if(l.postId){
+    const p=state.posts.find(x=>x.id===l.postId);if(!p||!p.cargo)return null;
+    return {...l,have:p.cargo.have,need:p.cargo.need,dest:p.cargo.dest,origin:p.mun,originProv:p.prov,product:p.product,organizer:p.author,organizerId:p.authorId,post:p};
+  }
+  return {...l,post:null};
+}
+const getLoad=id=>{const x=state.loads.find(l=>l.id===id);return x?loadInfo(x):null};
+const offerOrders=l=>state.orders.filter(o=>o.kind==='transporte'&&o.loadId===l.id&&o.status!=='Cancelado');
+const coveredKg=l=>(l.partners||[]).reduce((s,x)=>s+x.kg,0)+offerOrders(l).reduce((s,o)=>s+o.qty,0);
+const tripsDone=id=>state.orders.filter(o=>o.kind==='transporte'&&o.sellerId===id&&o.status==='Concluído').length;
+function loadState(l){return coveredKg(l)>=l.need?'secured':(l.have>=l.need?'ready':'forming')}
+const LS_LBL={secured:'Transporte assegurado',ready:'Pronta para transporte',forming:'Em formação'};
+const LS_STYLE={secured:'bg-kc-soft text-kc-green',ready:'bg-orange-50 text-kc-soil',forming:'bg-sky-50 text-sky-800'};
+const openLoadsCount=()=>state.loads.map(loadInfo).filter(Boolean).filter(l=>coveredKg(l)<l.need).length;
+function loadForPost(post){
+  let l=state.loads.find(x=>x.postId===post.id);
+  if(!l){l={id:'L-'+post.id,postId:post.id,dateTs:Date.now()+4*86400000,partners:[]};state.loads.push(l);saveLoads()}
+  return loadInfo(l);
+}
+const offerLines=l=>[...(l.partners||[]).map(x=>`${x.name} · ${fmtNum(x.kg)} kg (confirmado)`),...offerOrders(l).map(o=>`${o.seller} · ${fmtNum(o.qty)} kg (${o.status.toLowerCase()})`)];
+
+/* ---------- Vista de Transporte ---------- */
+let trTab='all';
+function loadCard(l){
+  const cov=coveredKg(l),rem=Math.max(0,l.need-cov),pH=Math.min(100,Math.round(l.have/l.need*100)),pC=Math.min(100,Math.round(cov/l.need*100));
+  const s=loadState(l),me=cur(),offers=offerLines(l);
+  const canJoin=l.post&&me.key!=='carrier'&&l.post.authorId!==me.id&&l.have<l.need;
+  return `<article class="card p-4 fade-in" data-load="${esc(l.id)}">
+    <div class="flex items-start justify-between gap-2">
+      <div class="min-w-0"><p class="font-bold">${esc(l.product)}</p><p class="text-sm text-kc-mute flex items-center gap-1">${ico('pin',13)}${esc(l.origin)}, ${esc(l.originProv)} → ${esc(l.dest)}</p></div>
+      <span class="chip ${LS_STYLE[s]} shrink-0">${LS_LBL[s]}</span>
+    </div>
+    <dl class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm mt-3">
+      <div><dt class="text-xs text-kc-mute">Quantidade total</dt><dd class="font-semibold">${fmtNum(l.need)} kg</dd></div>
+      <div><dt class="text-xs text-kc-mute">Capacidade necessária</dt><dd class="font-semibold text-kc-soil">${rem>0?fmtNum(rem)+' kg por cobrir':'Coberta'}</dd></div>
+      <div><dt class="text-xs text-kc-mute">Data estimada</dt><dd>${fmtD(l.dateTs)}</dd></div>
+      <div><dt class="text-xs text-kc-mute">Organizador</dt><dd class="truncate">${esc(l.organizer)}</dd></div>
+    </dl>
+    <div class="mt-3 space-y-2">
+      <div><div class="flex justify-between text-xs mb-1"><span>Carga reunida</span><span>${fmtNum(l.have)} / ${fmtNum(l.need)} kg</span></div><div class="bar"><i style="width:${pH}%"></i></div></div>
+      <div><div class="flex justify-between text-xs mb-1"><span>Transporte garantido</span><span>${fmtNum(Math.min(cov,l.need))} / ${fmtNum(l.need)} kg</span></div><div class="bar"><i style="width:${pC}%;background:linear-gradient(90deg,#E65100,#FB8C00)"></i></div></div>
+    </div>
+    ${offers.length?`<ul class="mt-2 text-xs text-kc-mute space-y-0.5">${offers.map(x=>`<li>• ${esc(x)}</li>`).join('')}</ul>`:''}
+    <div class="mt-3 flex flex-wrap items-center gap-2">
+      ${me.key==='carrier'?(rem>0?`<button class="btn btn-t !min-h-[36px]" data-ta="offer" data-id="${esc(l.id)}">${ico('truck',15)} Oferecer Transporte</button>`:'<span class="text-xs font-semibold text-kc-green">Transporte assegurado</span>'):''}
+      ${canJoin?`<button class="btn btn-o !min-h-[36px]" data-ta="join" data-id="${esc(l.post.id)}">Juntar à Carga</button>`:''}
+      <button class="btn btn-g !min-h-[36px]" data-ta="detail" data-id="${esc(l.id)}">Detalhes</button>
+    </div>
+  </article>`;
+}
+function renderTransport(){
+  const box=$('#transportView');if(!box)return;
+  const me=cur(),all=state.loads.map(loadInfo).filter(Boolean).sort((a,b)=>a.dateTs-b.dateTs);
+  const cnt=k=>all.filter(l=>loadState(l)===k).length;
+  const list=trTab==='all'?all:all.filter(l=>loadState(l)===trTab);
+  const tabs=[['all','Todas',all.length],['forming','Em formação',cnt('forming')],['ready','Prontas',cnt('ready')],['secured','Asseguradas',cnt('secured')]];
+  const carrierBox=me.key==='carrier'?`<div class="grid grid-cols-3 gap-2 text-center mt-3">
+      <div class="bg-kc-bg rounded-lg py-2"><p class="font-bold text-sm">${esc(me.vehicle)}</p><p class="text-[11px] text-kc-mute">Veículo</p></div>
+      <div class="bg-kc-bg rounded-lg py-2"><p class="font-bold text-sm">${fmtNum(state.cap.avail)} kg</p><p class="text-[11px] text-kc-mute">Livre agora</p></div>
+      <div class="bg-kc-bg rounded-lg py-2"><p class="font-bold text-sm">${fmtNum(me.capTotal)} kg</p><p class="text-[11px] text-kc-mute">Capacidade total</p></div></div>`:'';
+  box.innerHTML=`<div class="card p-4">
+    <h2 class="font-bold text-lg flex items-center gap-2">${ico('truck',20)} Transporte e cargas</h2>
+    <p class="text-xs text-kc-mute mt-0.5">${me.key==='carrier'?'Escolha uma carga e ofereça a capacidade do seu veículo. Várias ofertas podem somar-se até cobrir a carga.':'Cargas agrupadas por produtores e a capacidade de transporte já garantida. Dados simulados.'}</p>
+    ${carrierBox}
+    <div class="seg mt-3 max-w-full overflow-x-auto" role="group" aria-label="Filtrar cargas">${tabs.map(([k,l,n])=>`<button type="button" data-ttab="${k}" class="${trTab===k?'on':''} whitespace-nowrap">${l} (${n})</button>`).join('')}</div>
+  </div>`+(list.length?list.map(loadCard).join(''):`<div class="card p-8 text-center"><div class="text-kc-mute mb-2 flex justify-center">${ico('truck',36)}</div><p class="font-semibold">Sem cargas nesta lista</p></div>`);
+}
+function loadDetail(l){
+  const cov=coveredKg(l),rem=Math.max(0,l.need-cov),offers=offerLines(l);
+  Modal.open('Carga em transporte',`<div class="space-y-4">
+    <div class="flex items-center justify-between gap-2"><p class="font-bold">${esc(l.product)}</p><span class="chip ${LS_STYLE[loadState(l)]}">${LS_LBL[loadState(l)]}</span></div>
+    <dl class="divide-y divide-kc-line text-sm">
+      ${[['Origem',`${l.origin}, ${l.originProv}`],['Destino',l.dest],['Quantidade total',`${fmtNum(l.need)} kg`],['Carga reunida',`${fmtNum(l.have)} kg`],['Capacidade por cobrir',rem>0?`${fmtNum(rem)} kg`:'Coberta'],['Data estimada de partida',fmtD(l.dateTs)],['Organizador',l.organizer]].map(([k,v])=>`<div class="flex justify-between gap-3 py-2"><dt class="text-kc-mute">${k}</dt><dd class="font-medium text-right">${esc(v)}</dd></div>`).join('')}
+    </dl>
+    <div><p class="lbl">Transportadores</p>${offers.length?`<ul class="text-sm space-y-1">${offers.map(x=>`<li>• ${esc(x)}</li>`).join('')}</ul>`:'<p class="text-sm text-kc-mute">Ainda sem ofertas de transporte.</p>'}</div>
+    <p class="text-xs text-kc-mute">A carga só segue quando estiver completa e com transporte assegurado. Tudo isto é uma simulação.</p>
+    <div class="flex justify-end"><button class="btn btn-g" data-close>Fechar</button></div></div>`);
+}
+function openOffer(l){
+  const me=cur();
+  if(!l)return;
+  if(me.key!=='carrier')return toast('Só transportadores podem oferecer transporte.','err');
+  const cov=coveredKg(l),rem=Math.max(0,l.need-cov),avail=state.cap.avail;
+  if(rem<=0)return toast('Esta carga já tem transporte assegurado.','info');
+  if(avail<=0)return toast('Sem capacidade livre no veículo. Conclua ou cancele uma entrega.','err');
+  const def=Math.min(avail,rem);
+  Modal.open('Oferecer Transporte',`<div class="space-y-4">
+    <div><p class="font-bold">${esc(l.product)} · ${esc(l.origin)} → ${esc(l.dest)}</p><p class="text-xs text-kc-mute">Organizador: ${esc(l.organizer)} · ${fmtNum(l.have)} de ${fmtNum(l.need)} kg reunidos</p></div>
+    <dl class="grid grid-cols-3 gap-2 text-center text-sm bg-kc-bg rounded-lg p-3">
+      <div><dt class="text-[11px] text-kc-mute">Por cobrir</dt><dd class="font-bold text-kc-soil">${fmtNum(rem)} kg</dd></div>
+      <div><dt class="text-[11px] text-kc-mute">O seu veículo</dt><dd class="font-bold">${esc(me.vehicle)}</dd></div>
+      <div><dt class="text-[11px] text-kc-mute">Livre</dt><dd class="font-bold">${fmtNum(avail)} kg</dd></div>
+    </dl>
+    <div class="grid grid-cols-2 gap-3">
+      <div><label class="lbl" for="o-kg">Capacidade a oferecer (kg)</label><input id="o-kg" type="number" inputmode="decimal" min="0" step="any" value="${def}" class="inp"></div>
+      <div><label class="lbl" for="o-price">Valor do frete (Kz)</label><input id="o-price" type="number" inputmode="decimal" min="0" step="any" class="inp" placeholder="0"></div>
+      <div class="col-span-2"><label class="lbl" for="o-date">Data de partida</label><input id="o-date" type="date" min="${ymd(Date.now())}" value="${ymd(Math.max(l.dateTs,Date.now()))}" class="inp"></div>
+    </div>
+    ${l.have<l.need?`<p class="text-xs bg-amber-50 text-amber-800 rounded-lg p-2">A carga ainda está em formação (${Math.round(l.have/l.need*100)}%): o organizador pode ajustar a data.</p>`:''}
+    <p class="text-xs text-kc-mute">Oferta simulada: fica como pedido <strong>Pendente</strong>, sem pagamento nem compromisso reais.</p>
+    ${errBox}${modalButtons('Enviar oferta')}</div>`);
+  $('#m-ok').onclick=()=>{
+    mErr('');
+    const kg=Math.round(parseFloat($('#o-kg').value)*100)/100,price=parseFloat($('#o-price').value),ds=$('#o-date').value;
+    if(!(kg>0))return mErr('Indique a capacidade a oferecer (maior que zero).');
+    if(kg>state.cap.avail)return mErr(`O veículo só tem ${fmtNum(state.cap.avail)} kg livres.`);
+    if(kg>rem)return mErr(`A carga só precisa de mais ${fmtNum(rem)} kg de transporte.`);
+    if(!(price>0))return mErr('Indique o valor do frete (maior que zero).');
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(ds)||ds<ymd(Date.now()))return mErr('Escolha uma data de partida válida (hoje ou depois).');
+    const [y,m,d]=ds.split('-').map(Number),dateTs=new Date(y,m-1,d,8,0).getTime();
+    const o=createOrder({kind:'transporte',postId:l.postId||null,loadId:l.id,product:l.product,unit:'Kg',sellerId:me.id,seller:me.name,buyerId:l.organizerId,buyer:l.organizer,qty:kg,unitPrice:0,total:Math.round(price),method:null,status:'Pendente',dest:l.dest,dateTs});
+    state.cap.avail=Math.round((state.cap.avail-kg)*100)/100;saveCap();
+    pushActivity(`${me.name} ofereceu ${fmtNum(kg)} kg de transporte de ${l.origin} para ${l.dest}.`);
+    renderProfile();renderOrders();renderFeed();
+    modalDone('Oferta enviada','Oferta de transporte enviada',
+      `<p class="text-sm text-kc-mute">${o.id} · ${esc(fmtNum(kg))} kg · ${esc(l.origin)} → ${esc(l.dest)}</p>
+       <p class="text-sm">Frete: <strong>${kz(Math.round(price))}</strong> · Partida: <strong>${fmtD(dateTs)}</strong><br>Estado: <strong>Pendente</strong> — a aguardar ${esc(l.organizer)}.</p>`);
+  };
+}
+
+/* ---------- Publicar por voz (simulado — sem microfone) ---------- */
+let voiceBusy=false,voiceIdx=0;
+const VOICE=[
+  {say:'Tenho 50 sacos de milho para vender aqui no Bailundo, cada saco a 12 mil kwanzas.',
+   f:{type:'VENDO',cat:'Colheitas & Frescos',product:'Milho',desc:'Milho seco, disponível para levantamento no Bailundo.',qty:50,unit:'Sacos',pmode:'unit',price:12000,mun:'Bailundo',prov:'Huambo'}},
+  {say:'Boa tarde. Quero comprar trezentos quilos de tomate aqui em Viana, até novecentos kwanzas o quilo. Ndapandula.',
+   f:{type:'COMPRO',cat:'Colheitas & Frescos',product:'Tomate',desc:'Procuro tomate fresco para abastecimento semanal.',qty:300,unit:'Kg',pmode:'unit',price:900,mun:'Viana',prov:'Luanda'}},
+  {say:'Tenho duas toneladas de mandioca lá no Waku Kungo, o preço é negociável.',
+   f:{type:'VENDO',cat:'Colheitas & Frescos',product:'Mandioca',desc:'Mandioca de produção local, possibilidade de fornecimento em quantidade.',qty:2,unit:'Toneladas',pmode:'negotiable',price:0,mun:'Waku Kungo',prov:'Cuanza Sul'}},
+  {say:'Tenho um camião Canter com duas toneladas livres, saio do Huambo para Luanda, preço a combinar.',
+   f:{type:'VENDO',cat:'Transporte & Cargas',product:'Canter Huambo → Luanda',desc:'Capacidade de transporte disponível, saída do Huambo para Luanda.',qty:2,unit:'Toneladas',pmode:'negotiable',price:0,mun:'Huambo',prov:'Huambo'}}
+];
+function voiceFill(f){
+  state.type=f.type;
+  $('#f-cat').value=f.cat;$('#f-product').value=f.product;$('#f-desc').value=f.desc;
+  $('#f-qty').value=f.qty;$('#f-unit').value=f.unit;$('#f-pmode').value=f.pmode;$('#f-price').value=f.price||'';
+  $('#f-prov').value=f.prov;$('#f-mun').value=f.mun;
+  clearErrs();syncComposer();
+  ['f-cat','f-product','f-qty','f-unit','f-pmode','f-price','f-prov','f-mun'].forEach(id=>{const el=$('#'+id);el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),2500)});
+}
+function startVoice(){
+  if(voiceBusy)return;
+  voiceBusy=true;openComposer();
+  const box=$('#voiceBox'),btn=$('#voiceBtn');box.classList.remove('hidden');btn.disabled=true;
+  let n=3;
+  const rec=()=>{box.innerHTML=`<div class="flex items-center gap-3"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><div><p class="text-sm font-semibold text-red-600">A gravar… ${n} s</p><p class="text-xs text-kc-mute">Simulação — não usa o microfone.</p></div></div>`};
+  rec();
+  const iv=setInterval(()=>{n--;if(n>0)rec();else{clearInterval(iv);proc()}},1000);
+  function proc(){
+    box.innerHTML=`<div class="flex items-center gap-3"><div class="spin" style="width:24px;height:24px;border-width:3px"></div><p class="text-sm font-semibold">A processar o áudio…</p></div>`;
+    setTimeout(done,1200);
+  }
+  function done(){
+    const v=VOICE[voiceIdx++%VOICE.length],f=v.f;
+    voiceFill(f);
+    const price=f.pmode==='negotiable'?'Negociável':`${kz(f.price)} / ${UNIT_SING[f.unit]||'unidade'}`;
+    box.innerHTML=`<p class="text-xs text-kc-mute">Transcrição (simulada):</p>
+      <p class="text-sm italic mt-0.5">“${esc(v.say)}”</p>
+      <div class="flex flex-wrap gap-1.5 mt-2">${[['Tipo',f.type==='VENDO'?'Vendo':'Compro'],['Produto',f.product],['Quantidade',qtyTxt(f.qty,f.unit)],['Preço',price],['Local',`${f.mun}, ${f.prov}`]].map(([k,x])=>`<span class="chip bg-kc-soft text-kc-green">${k}: ${esc(x)}</span>`).join('')}</div>
+      <p class="text-xs text-kc-mute mt-2">Campos preenchidos. Reveja e altere o que quiser antes de publicar.</p>`;
+    voiceBusy=false;btn.disabled=false;
+    toast('Campos preenchidos pela voz. Reveja antes de publicar.','info');
+  }
+}
+
+/* ---------- Simulador USSD *456# ---------- */
+const U_PRODS=['Milho','Feijão','Mandioca','Batata','Tomate','Cebola'];
+const U_LOCS=Object.keys(MUNS);
+const U_CATS=[['Colheitas & Frescos'],['Sementes & Adubos'],['Equipamentos Agrícolas'],[null]];
+const U={st:'home',stack:[],d:{},err:''};
+const uGo=n=>{U.stack.push(U.st);U.st=n;return true};
+const uBack=()=>{U.st=U.stack.pop()||'home';return true};
+const uEnd=m=>{U.d={endMsg:m};U.st='end';U.stack=[];return true};
+const uNum=(v,max)=>/^\d+$/.test(v)&&+v>=1&&+v<=max;
+function uPublish(){
+  const me=cur(),d=U.d;
+  const post={id:'p'+Date.now().toString(36),authorId:me.id,author:me.name,badge:me.badge,type:d.type,cat:d.other?'Outros Produtos Agrícolas':'Colheitas & Frescos',product:d.product,desc:'Anúncio criado por USSD (*456#) — simulação.',qty:d.qty,unit:'Sacos',priceMode:'unit',price:d.price,negotiable:false,prov:d.prov,mun:d.mun,img:null,ts:Date.now(),cargo:null};
+  state.posts.unshift(post);savePosts();
+  pushActivity(`${me.name} publicou ${fmtNum(d.qty)} sacos de ${d.product} via USSD.`);
+  renderProfile();renderFeed();
+  toast(`Anúncio "${d.product}" publicado via USSD.`);
+  U.d={ref:'PUB-'+post.id.slice(-5).toUpperCase()};U.stack=[];U.st='pub_done';return true;
+}
+const U_SCR={
+  home:{t:()=>'KambaCampo USSD\n*456#\nBem-vindo ao KambaCampo\n1. Publicar produto\n2. Procurar produtos\n3. Ver oportunidades de transporte\n0. Sair',
+    on:v=>v==='1'?uGo('pub_type'):v==='2'?uGo('s_cat'):v==='3'?uGo('t_list'):v==='0'?uEnd('Sessão terminada.\nObrigado por usar o KambaCampo.'):false},
+  end:{t:()=>`${U.d.endMsg}\n\nPrima Enviar para iniciar nova sessão.`,on:()=>false},
+  /* --- publicar --- */
+  pub_type:{t:()=>'Publicar produto\n1. Vendo\n2. Compro\n0. Voltar',
+    on:v=>{if(v==='1'||v==='2'){U.d={type:v==='1'?'VENDO':'COMPRO'};return uGo('pub_prod')}return v==='0'?uBack():false}},
+  pub_prod:{t:()=>`Produto\n${U_PRODS.map((p,i)=>`${i+1}. ${p}`).join('\n')}\n7. Outro (escrever nome)\n0. Voltar`,
+    on:v=>{if(v==='0')return uBack();if(v==='7'){U.d.other=true;return uGo('pub_prod_txt')}
+      if(uNum(v,6)){U.d.product=U_PRODS[+v-1];U.d.other=false;return uGo('pub_qty')}return false}},
+  pub_prod_txt:{text:true,bad:'Nome inválido. Use 2 a 30 letras.',t:()=>'Escreva o nome do produto\n(2 a 30 letras)\n0. Voltar',
+    on:v=>{if(v==='0')return uBack();if(!/^[A-Za-zÀ-ÿ ]{2,30}$/.test(v))return false;U.d.product=v.charAt(0).toUpperCase()+v.slice(1).toLowerCase();return uGo('pub_qty')}},
+  pub_qty:{bad:'Quantidade inválida. Use um número inteiro maior que 0.',t:()=>`Quantidade em sacos de ${U.d.product}\n(ex.: 50)\n0. Voltar`,
+    on:v=>{if(v==='0')return uBack();if(!/^\d{1,6}$/.test(v)||+v<1)return false;U.d.qty=+v;return uGo('pub_price')}},
+  pub_price:{bad:'Preço inválido. Use um número inteiro maior que 0.',t:()=>`${U.d.type==='VENDO'?'Preço':'Preço máximo'} por saco em Kz\n(ex.: 12000)\n0. Voltar`,
+    on:v=>{if(v==='0')return uBack();if(!/^\d{1,9}$/.test(v)||+v<1)return false;U.d.price=+v;return uGo('pub_loc')}},
+  pub_loc:{t:()=>`Localização\n${U_LOCS.map((m,i)=>`${i+1}. ${m}`).join('\n')}\n0. Voltar`,
+    on:v=>{if(v==='0')return uBack();if(!uNum(v,U_LOCS.length))return false;U.d.mun=U_LOCS[+v-1];U.d.prov=MUNS[U.d.mun];return uGo('pub_conf')}},
+  pub_conf:{t:()=>`Confirmar publicação?\n${U.d.type==='VENDO'?'Vendo':'Compro'}: ${U.d.product}\n${fmtNum(U.d.qty)} sacos x ${kz(U.d.price)}\n${U.d.mun}, ${U.d.prov}\nEm nome de: ${cur().name}\n1. Confirmar\n2. Cancelar\n0. Voltar`,
+    on:v=>v==='1'?uPublish():v==='2'?uEnd('Publicação cancelada.'):v==='0'?uBack():false},
+  pub_done:{t:()=>`Anúncio publicado com sucesso!\nRef.: ${U.d.ref}\nJá está no feed da aplicação.\n0. Menu inicial`,
+    on:v=>{if(v!=='0')return false;U.st='home';U.stack=[];U.d={};return true}},
+  /* --- procurar --- */
+  s_cat:{t:()=>'Procurar produtos\n1. Colheitas & Frescos\n2. Sementes & Adubos\n3. Equipamentos Agrícolas\n4. Todos\n0. Voltar',
+    on:v=>{if(v==='0')return uBack();if(!uNum(v,4))return false;U.d={cat:U_CATS[+v-1][0]};return uGo('s_res')}},
+  s_res:{t:()=>{
+      const l=state.posts.filter(p=>p.type==='VENDO'&&p.qty>0&&(!U.d.cat||p.cat===U.d.cat)).sort((a,b)=>b.ts-a.ts).slice(0,5);
+      U.d.res=l;
+      return l.length?`Resultados (${l.length}):\n${l.map((p,i)=>`${i+1}. ${p.product} - ${qtyTxt(p.qty,p.unit)} - ${p.priceMode==='negotiable'?'negociável':kz(unitRef(p))} - ${p.mun}`).join('\n')}\nEscolha para ver detalhe\n0. Voltar`:'Sem resultados nesta categoria.\n0. Voltar'},
+    on:v=>{if(v==='0')return uBack();if(!uNum(v,(U.d.res||[]).length))return false;U.d.sel=U.d.res[+v-1];return uGo('s_det')}},
+  s_det:{t:()=>{const p=U.d.sel;return `${p.product}\nVendedor: ${p.author}\n${qtyTxt(p.qty,p.unit)}\nPreço: ${p.priceMode==='negotiable'?'negociável':kz(unitRef(p))+' / '+(UNIT_SING[p.unit]||'unid.')}\n${p.mun}, ${p.prov}\nPara comprar, use a aplicação.\n0. Voltar`},
+    on:v=>v==='0'?uBack():false},
+  /* --- transporte --- */
+  t_list:{t:()=>{
+      const l=state.loads.map(loadInfo).filter(Boolean).sort((a,b)=>a.dateTs-b.dateTs).slice(0,6);U.d.loads=l;
+      return l.length?`Oportunidades de transporte\n${l.map((x,i)=>`${i+1}. ${x.origin} > ${x.dest} - ${fmtNum(x.need)} kg`).join('\n')}\n0. Voltar`:'Sem cargas de momento.\n0. Voltar'},
+    on:v=>{if(v==='0')return uBack();if(!uNum(v,(U.d.loads||[]).length))return false;U.d.sel=U.d.loads[+v-1];return uGo('t_det')}},
+  t_det:{t:()=>{
+      const l=getLoad(U.d.sel.id)||U.d.sel,rem=Math.max(0,l.need-coveredKg(l));
+      return `${l.product}\nRota: ${l.origin} > ${l.dest}\nCapacidade necessária: ${fmtNum(l.need)} kg\nPor cobrir: ${fmtNum(rem)} kg\nReunido: ${fmtNum(l.have)} kg\nData estimada: ${fmtD(l.dateTs)}\nEstado: ${LS_LBL[loadState(l)]}${cur().key==='carrier'?`\nVeículo livre: ${fmtNum(state.cap.avail)} kg`:''}\n0. Voltar`},
+    on:v=>v==='0'?uBack():false}
+};
+function uRender(){
+  const s=U_SCR[U.st],scr=$('#ussdScreen'),inp=$('#ussdIn');
+  scr.innerHTML=(U.err?`<span class="ussd-err">${esc(U.err)}</span>\n`:'')+esc(s.t());
+  scr.scrollTop=0;inp.value='';
+  inp.inputMode=s.text?'text':'none';inp.placeholder=s.text?'escreva aqui':'';
+  inp.focus({preventScroll:true});
+}
+function uSend(){
+  const inp=$('#ussdIn'),v=inp.value.trim();
+  if(U.st==='end'){U.st='home';U.stack=[];U.d={};U.err='';return uRender()}
+  if(!v){U.err='Introduza uma opção.';return uRender()}
+  const s=U_SCR[U.st];U.err='';
+  if(s.on(v)!==true)U.err=s.bad||'Opção inválida. Tente novamente.';
+  uRender();
+}
+function uOpen(){U.st='home';U.stack=[];U.d={};U.err='';$('#ussd').hidden=false;document.body.style.overflow='hidden';uRender()}
+function uClose(){$('#ussd').hidden=true;document.body.style.overflow=''}
+
+/* ---------- Eventos da Fase 3 ---------- */
+function bindPhase3(){
+  $('#transportView').addEventListener('click',e=>{
+    const t=e.target.closest('[data-ttab]');if(t){trTab=t.dataset.ttab;renderTransport();return}
+    const b=e.target.closest('[data-ta]');if(!b)return;
+    const k=b.dataset.ta,id=b.dataset.id;
+    if(k==='offer')openOffer(getLoad(id));
+    else if(k==='detail'){const l=getLoad(id);if(l)loadDetail(l)}
+    else if(k==='join'){const p=state.posts.find(x=>x.id===id);if(p)openJoin(p)}
+  });
+  $('#voiceBtn').addEventListener('click',startVoice);
+  $('#voiceQuick').addEventListener('click',startVoice);
+  $('#ussdBtn').addEventListener('click',uOpen);
+  $('#ussdX').addEventListener('click',uClose);
+  $('#ussd').addEventListener('click',e=>{if(e.target.id==='ussd')uClose()});
+  $('#ussdGo').addEventListener('click',uSend);
+  $('#ussdBack').addEventListener('click',()=>{if(U.st==='end'){U.st='home';U.stack=[];U.d={}}else uBack();U.err='';uRender()});
+  $('#ussdCancel').addEventListener('click',()=>{uEnd('Sessão cancelada.');U.err='';uRender()});
+  $('#ussdDel').addEventListener('click',()=>{const i=$('#ussdIn');i.value=i.value.slice(0,-1)});
+  $('#ussdKeys').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){const i=$('#ussdIn');if(i.value.length<40)i.value+=b.dataset.k}});
+  $('#ussdIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();uSend()}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ussd').hidden)uClose()});
+}
+
+/* =====================================================================
+   ACABAMENTOS — avaliações, preços de referência, introdução,
+   "Poupar dados" e demonstração guiada
+   ===================================================================== */
+const RATINGS={manuel:[4.8,23],maria:[4.7,41],kifica:[4.9,18],joao:[4.6,12],coop:[4.8,57],agrof:[4.5,64],ana:[4.8,9],carlos:[4.9,37]};
+const ratingTxt=id=>{const r=RATINGS[id];return r?`<span class="text-xs text-kc-mute whitespace-nowrap"><span class="text-amber-500" aria-hidden="true">★</span> ${String(r[0]).replace('.',',')} · ${r[1]} negócios</span>`:''};
+
+/* Preços de referência (simulados): campo vs. cidade */
+const PRICE_REF=[['Milho','Bailundo',12000,'Luanda',15500],['Batata rena','Lubango',18000,'Luanda',22000],['Feijão','Cacuso',25000,'Luanda',29500],['Fertilizante NPK','Huambo',35000,'Lubango',38000]];
+function renderPrices(){
+  $('#priceWidget').innerHTML=`<h2 class="font-bold text-sm">Preços: campo vs. cidade</h2><p class="text-[11px] text-kc-mute mb-1">Kz por saco · valores simulados</p>`+
+    PRICE_REF.map(([n,a,pa,b,pb])=>{const d=Math.round((pb/pa-1)*100),w=Math.round(pa/pb*100);
+      return `<div class="py-2 border-t border-kc-line"><div class="flex items-center justify-between gap-2 text-sm"><span class="font-semibold">${esc(n)}</span><span class="chip bg-orange-50 text-kc-soil">+${d}% no destino</span></div><div class="bar mt-1.5" role="img" aria-label="${esc(n)}: ${kz(pa)} em ${esc(a)} e ${kz(pb)} em ${esc(b)}"><i style="width:${w}%"></i></div><div class="flex justify-between text-[11px] text-kc-mute mt-1"><span>${esc(a)}: ${kz(pa)}</span><span>${esc(b)}: ${kz(pb)}</span></div></div>`}).join('');
+}
+
+/* Estatísticas vivas da introdução (calculadas a partir dos dados da demonstração) */
+function renderHeroStats(){
+  const el=$('#heroStats');if(!el)return;
+  const ads=state.posts.length,loads=state.loads?state.loads.length:0,provs=new Set(state.posts.map(p=>p.prov)).size,orders=state.orders?state.orders.length:0;
+  el.innerHTML=[[ads,'anúncios'],[loads,'cargas em transporte'],[provs,'províncias'],[orders,'pedidos']].map(([n,l])=>`<span><strong class="text-white text-sm">${n}</strong> ${l}</span>`).join('')+'<span class="opacity-80">· dados de demonstração</span>';
+}
+
+/* Modo "Poupar dados" (esconde imagens e animações — útil com pouca internet) */
+state.lite=store.get('lite',false);
+document.body.classList.toggle('lite',!!state.lite);
+const liteBtn=()=>`<button type="button" data-lite aria-pressed="${state.lite}" class="chip ml-1 ${state.lite?'bg-kc-green text-white':'bg-kc-bg text-kc-mute border border-kc-line'}" title="Esconde imagens e animações para gastar menos dados">${ico('image',12)} Poupar dados${state.lite?': ligado':''}</button>`;
+function toggleLite(){
+  state.lite=!state.lite;store.set('lite',state.lite);
+  document.body.classList.toggle('lite',state.lite);renderFeed();
+  toast(state.lite?'Poupar dados ligado: imagens e animações escondidas.':'Poupar dados desligado.','info');
+}
+
+/* ---------- Demonstração guiada ---------- */
+const TOUR=[
+  {t:'Bem-vindo ao KambaCampo',x:'Esta demonstração guiada mostra, em cerca de um minuto, como a plataforma liga agricultores, compradores e transportadores. Todos os dados são simulados.'},
+  {sel:'#profileSel',view:'feed',t:'Três perfis de demonstração',x:'Alterne entre Agricultor, Comprador Urbano e Transportador. O perfil, as estatísticas e as acções mudam conforme o papel.'},
+  {sel:'#filters',view:'feed',t:'Pesquisa e filtros instantâneos',x:'Combine a pesquisa global com intenção (Vendo/Compro), categoria e província. Com ligação lenta, "Poupar dados" esconde as imagens.'},
+  {sel:'#composer',view:'feed',t:'Publicar em segundos — ou por voz',x:'Crie anúncios VENDO ou COMPRO. "Publicar por voz" simula uma gravação e preenche o formulário, que pode rever antes de publicar.'},
+  {sel:'[data-post="s1"] .bg-kc-bg',view:'feed',t:'Agrupamento de carga',x:'Vários produtores juntam quilos até encher um camião. A barra mostra o progresso e a carga nunca ultrapassa a capacidade.'},
+  {sel:'[data-act="buy"]',view:'feed',t:'Compra com Pagamento Seguro',x:'Pagamento simulado (Multicaixa Express, Unitel Money ou saldo). Na demonstração o valor fica "retido" até o pedido ser concluído.'},
+  {sel:'#ussdBtn',view:'feed',t:'Sem smartphone: USSD *456#',x:'Quem só tem um telemóvel básico publica, procura produtos e consulta transporte por menus numéricos, sem internet.'},
+  {sel:'NAV_orders',t:'Pedidos com estados',x:'Pendente → Confirmado → Em preparação → Em transporte → Concluído. Tudo fica guardado no navegador.'},
+  {sel:'NAV_transport',t:'Transporte e cargas',x:'Os transportadores vêem as cargas, a capacidade em falta e oferecem o seu veículo. Várias ofertas somam-se até cobrir a carga.'},
+  {t:'Pronto!',x:'Experimente trocar de perfil e fazer uma compra, uma permuta ou uma oferta de transporte. Pode repetir esta demonstração quando quiser.'}
+];
+const T={i:0,open:false,el:null};
+function tourTarget(s){
+  if(!s.sel)return null;
+  const q=s.sel.startsWith('NAV_')?`.bnav [data-view="${s.sel.slice(4)}"],#topNav [data-view="${s.sel.slice(4)}"]`:s.sel;
+  return [...document.querySelectorAll(q)].find(e=>e.getClientRects().length>0)||null;
+}
+function tourShow(){
+  const s=TOUR[T.i];
+  if(s.view&&document.body.dataset.view!==s.view)setView(s.view);
+  else if(!s.view&&s.sel&&!tourTarget(s)){/* nav oculta: segue sem destaque */}
+  const el=tourTarget(s);T.el=el;
+  $('#tourStep').textContent=`Passo ${T.i+1} de ${TOUR.length}`;
+  $('#tourT').textContent=s.t;$('#tourX').textContent=s.x;
+  $('#tourDots').innerHTML=TOUR.map((_,i)=>`<i class="${i===T.i?'on':''}"></i>`).join('');
+  $('#tourPrev').style.visibility=T.i?'visible':'hidden';
+  $('#tourNext').textContent=T.i===TOUR.length-1?'Concluir':'Seguinte';
+  if(el){const tall=el.getBoundingClientRect().height>innerHeight*.6;el.scrollIntoView({block:tall?'start':'center',behavior:'auto'})}
+  requestAnimationFrame(()=>tourPlace(T.el));
+}
+function tourPlace(el){
+  const hi=$('#tourHi'),card=$('#tourCard'),vw=innerWidth,vh=innerHeight,cw=card.offsetWidth,ch=card.offsetHeight;
+  const bottomSafe=vw<1024?64:0;
+  if(!el){
+    hi.style.left='50%';hi.style.top='50%';hi.style.width='0';hi.style.height='0';hi.style.outline='none';
+    card.style.left=Math.max(12,(vw-cw)/2)+'px';card.style.top=Math.max(12,(vh-ch)/2-bottomSafe/2)+'px';return;
+  }
+  const r=el.getBoundingClientRect(),pad=6;
+  hi.style.outline='3px solid #FFB74D';
+  hi.style.left=(r.left-pad)+'px';hi.style.top=(r.top-pad)+'px';hi.style.width=(r.width+pad*2)+'px';hi.style.height=(r.height+pad*2)+'px';
+  let top=r.bottom+pad+12;
+  if(top+ch>vh-12-bottomSafe)top=r.top-pad-12-ch;
+  if(top<12)top=Math.max(12,vh-ch-12-bottomSafe);
+  card.style.left=Math.min(Math.max(12,r.left+r.width/2-cw/2),vw-cw-12)+'px';card.style.top=top+'px';
+}
+function startTour(){
+  if(T.open)return;
+  Modal.close();if(!$('#ussd').hidden)uClose();
+  T.i=0;T.open=true;$('#tour').hidden=false;document.body.style.overflow='hidden';tourShow();
+  $('#tourNext').focus({preventScroll:true});
+}
+function endTour(){T.open=false;$('#tour').hidden=true;document.body.style.overflow='';window.scrollTo({top:0})}
+function tourGo(d){
+  const n=T.i+d;
+  if(n>=TOUR.length)return endTour();
+  if(n<0)return;
+  T.i=n;tourShow();
+}
+
+/* ---------- Eventos dos acabamentos ---------- */
+function initPolish(){
+  $('#ico-play').innerHTML=ico('play',15);
+  if(store.get('hero',null)==='hidden')$('#hero').hidden=true;
+}
+function bindPolish(){
+  $('#heroClose').addEventListener('click',()=>{$('#hero').hidden=true;store.set('hero','hidden')});
+  $('#heroTour').addEventListener('click',startTour);
+  $('#heroUssd').addEventListener('click',uOpen);
+  $('#tourBtn2').addEventListener('click',startTour);
+  $('#showHero').addEventListener('click',()=>{$('#hero').hidden=false;store.set('hero','shown');setView('feed')});
+  $('#fltInfo').addEventListener('click',e=>{if(e.target.closest('[data-lite]'))toggleLite()});
+  $('#tourNext').addEventListener('click',()=>tourGo(1));
+  $('#tourPrev').addEventListener('click',()=>tourGo(-1));
+  $('#tourSkip').addEventListener('click',endTour);
+  const reflow=()=>{if(T.open)requestAnimationFrame(()=>tourPlace(T.el))};
+  addEventListener('resize',reflow);addEventListener('scroll',reflow,{passive:true});
+  document.addEventListener('keydown',e=>{
+    if(!T.open)return;
+    if(e.key==='Escape')endTour();
+    else if(e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();tourGo(1)}
+    else if(e.key==='ArrowLeft')tourGo(-1);
+  });
+  addEventListener('offline',()=>toast('Sem ligação à internet. A app continua a funcionar com os dados guardados.','info'));
+  addEventListener('online',()=>toast('Ligação reposta.','info'));
+}
+
+/* ---------- Navegação por vistas (mobile/tablet) ---------- */
+function setView(v){
+  if(v==='publish'){
+    document.body.dataset.view='feed';markNav('publish');
+    openComposer();$('#composer').scrollIntoView({behavior:'smooth',block:'start'});return;
+  }
+  document.body.dataset.view=v;markNav(v);window.scrollTo({top:0});
+  if(v==='orders')renderOrders();
+  if(v==='transport')renderTransport();
+}
+const markNav=v=>{
+  $$('.bnav button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));
+  const grp=(v==='orders'||v==='transport')?v:'feed';
+  $$('#topNav button').forEach(b=>b.classList.toggle('on',b.dataset.view===grp));
+};
+
+/* ---------- Acções do feed ---------- */
+function onFeedClick(e){
+  const clr=e.target.closest('[data-clr]');
+  if(clr){
+    const k=clr.dataset.clr;
+    if(k==='all')clearFilters();else{state.filters[k]=false;renderFeed()}
+    return;
+  }
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const post=state.posts.find(p=>p.id===b.dataset.id);if(!post)return;
+  const k=b.dataset.act;
+  if(k==='delete'){
+    if(confirm(`Eliminar o anúncio "${post.product}"?`)){
+      state.posts=state.posts.filter(p=>p.id!==post.id);savePosts();renderProfile();renderFeed();toast('Anúncio eliminado.','info');
+    }
+    return;
+  }
+  if(k==='buy')return openBuy(post);
+  if(k==='swap')return openSwap(post);
+  if(k==='join')return openJoin(post);
+  if(k==='propose')return openPropose(post);
+  if(k==='transport')return openOffer(loadForPost(post));
+}
+function onShortcut(k){
+  const f=state.filters;
+  if(k==='publish'){setView('publish');return}
+  if(k==='orders'){setView('orders');return}
+  if(k==='transport'){setView('transport');return}
+  if(k==='tour'){startTour();return}
+  setView('feed');
+  if(k==='mine'){f.mine=true}
+  if(k==='compro'){f.intent='COMPRO'}
+  if(k==='vendo'){f.intent='VENDO'}
+  if(k==='cargo'){f.cargo=true}
+  syncFilterUI();renderFeed();
+  $('#filters').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ---------- Eventos ---------- */
+function bind(){
+  $('#authLoginTab').addEventListener('click',()=>setAuthMode('login'));
+  $('#authRegisterTab').addEventListener('click',()=>setAuthMode('register'));
+  $('#authForm').addEventListener('submit',submitAuth);
+  $('#authRole').value=state.profile;
+  if(store.get('authSession',false))$('#authGate').hidden=true;
+  syncProfileSelector();
+  $('#logoutBtn').addEventListener('click',()=>{
+    store.set('authSession',false);
+    syncProfileSelector();
+    $('#authRole').value=state.profile;
+    $('#authPhone').value='';$('#authPassword').value='';$('#authName').value='';
+    setAuthMode('login');$('#authGate').hidden=false;
+  });
+  $('#profileSel').value=state.profile;
+  $('#profileSel').addEventListener('change',e=>{
+    state.profile=e.target.value;saveProfile();
+    state.filters.mine=false;
+    renderProfile();applyProfileDefaults();syncFilterUI();renderFeed();
+    toast(`Perfil de demonstração: ${cur().role}`,'info');
+  });
+  $('#q').addEventListener('input',debounce(e=>{state.q=e.target.value.trim();renderFeed()},120));
+  $('#intentSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.filters.intent=b.dataset.intent;syncFilterUI();renderFeed()});
+  $('#flt-cat').addEventListener('change',e=>{state.filters.cat=e.target.value;renderFeed()});
+  $('#flt-prov').addEventListener('change',e=>{state.filters.prov=e.target.value;renderFeed()});
+  $('#fltInfo').addEventListener('click',onFeedClick);
+  $('#feed').addEventListener('click',onFeedClick);
+
+  $('#composerOpen').addEventListener('click',openComposer);
+  $('#composerClose').addEventListener('click',()=>{closeComposer()});
+  $('#composerCancel').addEventListener('click',()=>{resetComposer();closeComposer()});
+  $('#typeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.type=b.dataset.type;syncComposer()});
+  ['f-cat','f-unit','f-pmode'].forEach(id=>$('#'+id).addEventListener('change',()=>{
+    if(id==='f-cat'&&$('#f-cat').value==='Transporte & Cargas')$('#f-unit').value='Toneladas';
+    syncComposer();
+  }));
+  $('#f-mun').addEventListener('input',e=>{
+    const m=Object.keys(MUNS).find(k=>norm(k)===norm(e.target.value));
+    if(m)$('#f-prov').value=MUNS[m];
+  });
+  $('#composerForm').addEventListener('submit',submitPost);
+  $('#composerForm').addEventListener('input',e=>{e.target.classList.remove('bad');const er=$('#err-'+(e.target.id||'').replace('f-',''));if(er)er.textContent=''});
+  $('#f-img').addEventListener('change',async e=>{
+    const f=e.target.files[0];if(!f)return;
+    try{state.img=await compressImage(f);$('#imgPrev img').src=state.img;$('#imgPrev').classList.remove('hidden')}
+    catch(err){toast('Não foi possível ler a imagem.','err')}
+    e.target.value='';
+  });
+  $('#imgRm').addEventListener('click',()=>{state.img=null;$('#imgPrev').classList.add('hidden')});
+
+  $('#colLeft').addEventListener('click',e=>{
+    if(e.target.closest('[data-profile-view]'))return viewProfileModal();
+    const s=e.target.closest('[data-shortcut]');if(s)onShortcut(s.dataset.shortcut);
+  });
+  $('#colRight').addEventListener('click',e=>{if(e.target.closest('[data-cargo-focus]')){state.filters.cargo=true;setView('feed');renderFeed()}});
+  $$('.bnav button,#topNav button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+  $('#resetDemo').addEventListener('click',()=>{
+    if(!confirm('Repor todos os dados de demonstração? Os anúncios criados serão apagados.'))return;
+    store.clear();state.posts=seedPosts();state.profile='farmer';state.orders=seedOrders();state.wallet=defaultWallet();state.loads=seedLoads();state.cap={avail:1200};$('#profileSel').value='farmer';
+    clearFilters();renderProfile();applyProfileDefaults();renderFeed();toast('Dados de demonstração repostos.','info');
+  });
+  $('#logo').addEventListener('click',e=>{e.preventDefault();setView('feed')});
+  bindOrders();bindPhase3();bindPolish();
+
+  $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.closest('[data-close]'))Modal.close()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')Modal.close()});
+}
+
+/* ---------- Inicialização ---------- */
+function init(){
+  $('#ico-search').innerHTML=ico('search',16);
+  $('#ico-img').innerHTML=ico('image',16);
+  $('#ico-mic').innerHTML=ico('mic',16);$('#ico-mic2').innerHTML=ico('mic',16);$('#ico-phone').innerHTML=ico('phone',18);
+  $$('[data-ico]').forEach(el=>el.innerHTML=ico(el.dataset.ico,22));
+  setupSelects();
+  renderProfile();
+  applyProfileDefaults();
+  syncFilterUI();
+  renderFeed();
+  initActivity();
+  renderPrices();
+  initPolish();
+  bind();
+}
+init();
+</script>
+</body>
+</html>
